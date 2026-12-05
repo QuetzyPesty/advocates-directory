@@ -328,7 +328,8 @@
         ${p.status !== 'practising' ? `<span class="badge status">${esc(p.status.replace(/_/g, ' '))}</span>` : ''}
       </div>
       <p class="meta">${facts.map(esc).join(' · ')} <span class="vtag ${vc}" title="${esc(vh)}">${vl}</span></p>
-      ${p.affiliations[0] ? `<p class="meta"><a href="${listHref({ chamber: p.affiliations[0].slug })}">${esc(p.affiliations[0].name)}</a></p>` : ''}
+      ${p.affiliations.length ? `<p class="meta">${p.affiliations.slice(0, 3).map(a =>
+        `${a.is_current ? '' : 'Earlier: '}<a href="${listHref({ chamber: a.slug })}">${esc(a.name)}</a>`).join(' · ')}</p>` : ''}
       ${p.headline ? `<p class="headline">${esc(p.headline)}</p>` : ''}
       <div class="tags">
         ${p.areas.filter(a => a.emphasis === 'primary').slice(0, 4).map(a =>
@@ -430,7 +431,7 @@
           ]))}
           ${sec('Chambers and firms', plain(p.affiliations, a =>
             `<li><a href="${listHref({ chamber: a.slug })}">${esc(a.name)}</a>
-             <span class="meta">${esc((a.role || '').replace(/_/g, ' '))}${range(a.start_year, a.end_year) ? ' · ' + range(a.start_year, a.end_year) : ''}</span></li>`))}
+             <span class="meta">${a.is_current ? '' : 'earlier · '}${a.role === 'other' ? '' : esc((a.role || '').replace(/_/g, ' '))}${range(a.start_year, a.end_year) ? ' · ' + range(a.start_year, a.end_year) : ''}</span></li>`))}
           ${sec('Education', plain(p.education, e =>
             `<li><a href="${listHref({ 'law-school': e.slug })}">${esc(e.name)}</a>
              <span class="meta">${[e.degree, e.field, e.end_year].filter(Boolean).map(esc).join(' · ')}</span></li>`))}

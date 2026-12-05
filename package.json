@@ -20,6 +20,7 @@
     "scrape:hc": "node scripts/scrape-hc-lists.js",
     "test:unit": "node --test tests/*.test.js",
     "duplicates": "node scripts/find-duplicates.js",
+    "scrape:wikipedia": "node scripts/scrape-wikipedia.js",
     "derive:causelist": "node scripts/derive-cause-lists.js",
     "export": "node scripts/export-static.js",
     "test": "playwright test",

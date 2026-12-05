@@ -55,3 +55,4 @@ General Counsel, none of whom are employed by a firm.
 | H3 | Bar Council rolls | blocked: no bulk list published (Karnataka single-number lookup only; Delhi link removed) | |
 | H4 | Litigator/transactional split, NLS section, paging, duplicates report | done | `npm run export && npm test` |
 | H5 | Corporate lawyers on one side only; placeholders removed; deceased hidden; readable network | done | `npm run export && npm test` |
+| H6 | Wikipedia lawyers (curated); alumni-list non-litigators in Transactional with current and past employers | done | `npm run build && npm run export && npm test` |

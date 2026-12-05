@@ -141,6 +141,9 @@ const slugsIn = (...f) => {
   return new Set(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).people.map(p => p.slug) : []);
 };
 const fromDeals = slugsIn('firm-partners.json');
+const privateList = path.join(ROOT, 'data', 'private', 'nls-transactional.json');
+const listedOthers = new Set(fs.existsSync(privateList)
+  ? JSON.parse(fs.readFileSync(privateList, 'utf8'))._transactional : []);
 const listedLitigators = slugsIn('private', 'nls-litigators.json');
 const noted = section => new Set(all(`SELECT DISTINCT person_id AS id FROM person_note WHERE body = ?`,
   [`Listed under "${section}".`]).map(r => r.id));
@@ -156,7 +159,7 @@ const sidesOf = p => {
   if (['judge', 'retired_judge'].includes(p.designation)) return [];
   if (p.is_senior_advocate || p.is_aor || listedLitigators.has(p.slug) || notedLit.has(p.id)) return ['litigation'];
   const mine = areas.get(p.id) || [];
-  if (fromDeals.has(p.slug) || notedTx.has(p.id) || p.designation === 'in_house_counsel' || firms.has(p.id) ||
+  if (listedOthers.has(p.slug) || fromDeals.has(p.slug) || notedTx.has(p.id) || p.designation === 'in_house_counsel' || firms.has(p.id) ||
       CORPORATE_ROLE.test(p.headline || '') ||
       mine.some(a => a.emphasis === 'primary' && CORPORATE_AREAS.has(a.slug))) return ['transactional'];
   return (courts.get(p.id) || []).length ? ['litigation'] : [];
