@@ -6,8 +6,8 @@
     "unresolved: 44726 appearances named someone not matched to a person in data/ — usually an AoR firm, which files under the firm's name rather than an individual's. They are counted in nothing below.",
     "ambiguous names: 876 appearances matched more than one person on the roll and were left unassigned rather than guessed.",
     "frequency thresholds: \"primary\" at 20+ listings in the window, \"regular\" at 5+, otherwise \"occasional\". Over a short window almost everyone is occasional; the labels only mean something once months of lists have accumulated.",
-    "delhi lists: 294 people matched by exact unambiguous name over 1 days.",
-    "karnataka lists: 44 people matched by exact unambiguous name over 10 days.",
+    "delhi lists: 350 people matched by exact unambiguous name over 1 days.",
+    "karnataka lists: 66 people matched by exact unambiguous name over 10 days.",
     "edge thresholds: co_counsel_with needs 3+ shared matters, opposed needs 4+. 78417 same-side pairs and 3716 opposing pairs fell below that and were dropped — with more days accumulated they will cross it.",
     "what an appearance is not: Being on a cause list means being on record for a party that day. It does not mean the matter was reached, or that this person argued it. No seniority or mentorship is inferred from any edge here."
   ],
@@ -64590,6 +64590,33 @@
       ]
     },
     {
+      "slug": "abhishek-malhotra",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "adab-singh-kapoor",
       "courts": [
         {
@@ -64689,7 +64716,88 @@
       ]
     },
     {
+      "slug": "ajay-verma",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "akshay-bhandari",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "akshay-makhija",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "amit-chadha",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -64743,7 +64851,61 @@
       ]
     },
     {
+      "slug": "amit-singh-chadha",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "anand-prakash",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "anil-k-kher",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -64797,6 +64959,60 @@
       ]
     },
     {
+      "slug": "anil-sapra",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "anil-soni",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "anindita-pujari",
       "courts": [
         {
@@ -64824,7 +65040,88 @@
       ]
     },
     {
+      "slug": "ankit-jain",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "ankur-arora",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "ankur-bansal",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "ankur-chhibber",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -64906,6 +65203,87 @@
     },
     {
       "slug": "anupam-raina",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "anupam-s-sharrma",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "anupam-srivastava",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "anurag-ahluwalia",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -65068,6 +65446,33 @@
     },
     {
       "slug": "archana-sahadeva",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "arun-bhardwaj",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -65337,6 +65742,51 @@
       ]
     },
     {
+      "slug": "deepak-chopra",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        },
+        {
+          "slug": "karnataka-hc",
+          "frequency": "regular",
+          "note": "Name appears on 3 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        },
+        {
+          "court": "karnataka-hc",
+          "listings": 13,
+          "days": 3,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        },
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "devashish-bharuka",
       "courts": [
         {
@@ -65364,7 +65814,61 @@
       ]
     },
     {
+      "slug": "dhanesh-relan",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "dhruv-dwivedi",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "dhruv-gupta",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -65679,7 +66183,169 @@
       ]
     },
     {
+      "slug": "inderbir-singh-alag",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "iqbal-singh",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "jagjit-singh",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "jyoti-singh",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "kamal-nijhawan",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "kanika-agnihotri",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "kirtiman-singh",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -65760,6 +66426,33 @@
       ]
     },
     {
+      "slug": "madhav-khurana",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "mahesh-kumar",
       "courts": [
         {
@@ -65814,7 +66507,88 @@
       ]
     },
     {
+      "slug": "meet-malhotra",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "mohit-chaudhary",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "mukul-sharma",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "murari-tiwari",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -65868,6 +66642,33 @@
       ]
     },
     {
+      "slug": "neeraj-grover",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "nikhil-goel",
       "courts": [
         {
@@ -65895,7 +66696,61 @@
       ]
     },
     {
+      "slug": "niraj-kumar",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "nishank-tyagi",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "om-prakash",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -66030,6 +66885,33 @@
       ]
     },
     {
+      "slug": "priya-tandon",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "rahul-kaushik",
       "courts": [
         {
@@ -66084,6 +66966,33 @@
       ]
     },
     {
+      "slug": "rajat-aneja",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "rajat-arora",
       "courts": [
         {
@@ -66111,7 +67020,169 @@
       ]
     },
     {
+      "slug": "rajeev-saxena",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "rajesh-mahajan",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "rajesh-yadav",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "rajinder-kumar-jain",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "rajiv-bansal",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "rakesh-tiku",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "raman-kapur",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -66219,6 +67290,60 @@
       ]
     },
     {
+      "slug": "sachin-datta",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "samar-bansal",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "samyak-gangwal",
       "courts": [
         {
@@ -66273,6 +67398,60 @@
       ]
     },
     {
+      "slug": "sandeep-sharma",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjay-lao",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "sanjay-sharawat",
       "courts": [
         {
@@ -66301,6 +67480,222 @@
     },
     {
       "slug": "sanjeev-anand",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjeev-bhandari",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjeev-mahajan",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjeev-sagar",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjeev-sindhwani",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjiv-bahl",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjiv-kakra",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sanjoy-ghose",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "santosh-kumar-tripathi",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -66382,6 +67777,60 @@
     },
     {
       "slug": "siddharth-naidu",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "siddharth-yadav",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sonu-bhatnagar",
       "courts": [
         {
           "slug": "delhi-hc",
@@ -66502,6 +67951,105 @@
         {
           "kind": "cause_list",
           "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "suryakant-singla",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "swathi-sukumar",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        },
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        },
+        {
+          "court": "karnataka-hc",
+          "listings": 3,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        },
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "tanveer-ahmed-mir",
+      "courts": [
+        {
+          "slug": "delhi-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 1 collected cause lists (2026-12-07 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "delhi-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 1,
+          "first": "2026-12-07",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Delhi High Court cause lists",
           "note": "Derived by scripts/derive-cause-lists.js."
         }
       ]
@@ -66669,6 +68217,60 @@
       ]
     },
     {
+      "slug": "ameet-kumar-deshpande",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "anand-desai",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "regular",
+          "note": "Name appears on 5 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 5,
+          "days": 5,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "dhananjay-kumar",
       "courts": [
         {
@@ -66777,6 +68379,33 @@
       ]
     },
     {
+      "slug": "mayank-jain",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "naveen-chandrashekar",
       "courts": [
         {
@@ -66831,6 +68460,141 @@
       ]
     },
     {
+      "slug": "ramesh-chandra",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "regular",
+          "note": "Name appears on 9 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 12,
+          "days": 9,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "reuben-jacob",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "vikram-a-huilgol",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "b-k-sampath-kumar",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "hashmath-pasha",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "mrinal-shankar",
       "courts": [
         {
@@ -66844,6 +68608,33 @@
           "court": "karnataka-hc",
           "listings": 8,
           "days": 5,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "n-ravindranath-kamath",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 3,
+          "days": 2,
           "window_days": 10,
           "first": "2026-09-28",
           "last": "2026-12-07"
@@ -66886,6 +68677,114 @@
     },
     {
       "slug": "sampath-kumar",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "vighneshwar-s-shastri",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "aditya-sondhi",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "ashok-haranahalli",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "nalina-mayegowda",
       "courts": [
         {
           "slug": "karnataka-hc",
@@ -66966,6 +68865,87 @@
       ]
     },
     {
+      "slug": "dhyan-chinnappa",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 3 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 4,
+          "days": 3,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "ravi-b-naik",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 2 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 4,
+          "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sandesh-j-chouta",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 2,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "tine-abraham",
       "courts": [
         {
@@ -67020,6 +69000,33 @@
       ]
     },
     {
+      "slug": "tomy-sebastian",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "arvind-ramesh",
       "courts": [
         {
@@ -67033,6 +69040,33 @@
           "court": "karnataka-hc",
           "listings": 2,
           "days": 2,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "b-v-shankara-narayana-rao",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
           "window_days": 10,
           "first": "2026-09-28",
           "last": "2026-12-07"
@@ -67074,7 +69108,61 @@
       ]
     },
     {
+      "slug": "shyam-sundar-m-s",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
       "slug": "manoj-kumar",
+      "courts": [
+        {
+          "slug": "karnataka-hc",
+          "frequency": "occasional",
+          "note": "Name appears on 1 of 10 collected cause lists (2026-09-28 to 2026-12-07). Matched by name only."
+        }
+      ],
+      "activity": [
+        {
+          "court": "karnataka-hc",
+          "listings": 1,
+          "days": 1,
+          "window_days": 10,
+          "first": "2026-09-28",
+          "last": "2026-12-07"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "cause_list",
+          "title": "Karnataka High Court cause lists",
+          "note": "Derived by scripts/derive-cause-lists.js."
+        }
+      ]
+    },
+    {
+      "slug": "sherry-goyal",
       "courts": [
         {
           "slug": "karnataka-hc",
