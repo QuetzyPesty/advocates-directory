@@ -45,3 +45,12 @@ no false positives across five test articles.
 All five tasks complete. Remaining unattributed people upstream: 4, all
 correct — two Senior Advocates, a former Attorney General and an in-house
 General Counsel, none of whom are employed by a firm.
+
+# Task ledger — High Courts, registers, navigation
+
+| id | goal | status | verification |
+|----|------|--------|--------------|
+| H1 | Delhi and Karnataka cause-list collection, hidden activity score | done | `npm run test:unit` |
+| H2 | Karnataka and Delhi Senior Advocate registers | done | `npm run build` |
+| H3 | Bar Council rolls | blocked: no bulk list published (Karnataka single-number lookup only; Delhi link removed) | |
+| H4 | Litigator/transactional split, NLS section, paging, duplicates report | done | `npm run export && npm test` |

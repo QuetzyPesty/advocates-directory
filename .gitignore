@@ -19,3 +19,6 @@ node_modules/
 # should not be republished by a public repository. Regenerate with the
 # converter that wrote them.
 data/private/
+
+# Names and possible duplicates awaiting review.
+db/review/

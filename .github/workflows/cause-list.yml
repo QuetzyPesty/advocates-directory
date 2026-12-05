@@ -53,6 +53,11 @@ jobs:
             node scripts/scrape-cause-list.js | tee scrape.log
           fi
 
+      # Karnataka's site times out from GitHub's runners, so it is collected locally.
+      - name: Fetch the Delhi High Court lists
+        continue-on-error: true
+        run: node scripts/scrape-hc-lists.js --court=delhi
+
       - name: Rebuild the derived overlay from every day collected so far
         run: node scripts/derive-cause-lists.js | tee derive.log
 
@@ -64,6 +69,7 @@ jobs:
           git config user.name  'cause-list bot'
           git config user.email 'noreply@github.com'
           git add data/cause-lists data/cause-list-derived.json
+          [ -d data/hc-lists ] && git add data/hc-lists
           # A non-sitting day, or a re-run of a day already collected, produces
           # no change. That is a normal outcome, not a failure.
           if git diff --cached --quiet; then

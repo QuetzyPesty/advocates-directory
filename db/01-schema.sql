@@ -558,3 +558,19 @@ CREATE TRIGGER person_fts_au AFTER UPDATE ON person BEGIN
   INSERT INTO person_fts(rowid, full_name, preferred_name, headline, short_bio, long_bio)
   VALUES (new.id, new.full_name, new.preferred_name, new.headline, new.short_bio, new.long_bio);
 END;
+
+-- Volume of cause-list appearances: a hidden score, not a measure of quality.
+-- Nothing in the UI or the static export reads it.
+CREATE TABLE person_activity (
+  person_id   INTEGER NOT NULL REFERENCES person(id) ON DELETE CASCADE,
+  court_id    INTEGER NOT NULL REFERENCES court(id) ON DELETE CASCADE,
+  listings    INTEGER NOT NULL,
+  days        INTEGER NOT NULL,
+  window_days INTEGER NOT NULL,
+  first_day   TEXT,
+  last_day    TEXT,
+  PRIMARY KEY (person_id, court_id)
+);
+CREATE VIEW v_activity_score AS
+  SELECT person_id, ROUND(SUM(1.0 * days / window_days), 3) AS score
+  FROM person_activity GROUP BY person_id;

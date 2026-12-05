@@ -29,7 +29,14 @@
 
   // --- dimensions -----------------------------------------------------------
   // Each one: how to pull values off a person, and how to filter by one.
+  const SIDES = { litigation: 'Litigator', transactional: 'Transactional' };
+  const PAGE = 60;
+  let shown = PAGE, showBare = false, lastHash = null;
+
   const DIMS = {
+    side: { label: 'Side of practice', blurb: 'Litigation or transactions', icon: '⇄',
+      values: p => p.sides.map(s => [s, SIDES[s]]),
+      match: (p, v) => p.sides.includes(v) },
     'practice-area': { label: 'Practice area', blurb: 'What they do', icon: '§',
       values: p => uniq(p.areas.map(a => [a.root_slug, a.root_name])),
       match: (p, v) => p.areas.some(a => a.root_slug === v || a.slug === v) },
@@ -50,7 +57,7 @@
       match: (p, v) => p.affiliations.some(a => a.slug === v) },
     standing: { label: 'Standing', blurb: 'Rank at the Bar', icon: '★',
       values: p => [[p.designation, TITLES[p.designation] || p.designation]],
-      match: (p, v) => p.designation === v },
+      match: (p, v) => v === 'senior_advocate' ? p.senior : p.designation === v },
     language: { label: 'Language', blurb: 'What they can appear in', icon: '⌘',
       values: p => p.languages.map(l => [l.slug, l.name]),
       match: (p, v) => p.languages.some(l => l.slug === v) },
@@ -106,6 +113,7 @@
       if (!val) continue;
       rows = rows.filter(p => DIMS[key].match(p, val));
     }
+    if (!showBare && !f.q) rows = rows.filter(p => !p.bare);
     const sorts = {
       seniority: (a, b) => (b.senior - a.senior) || (b.aor - a.aor) || ((a.since || 9999) - (b.since || 9999)),
       name_asc: (a, b) => a.name.localeCompare(b.name),
@@ -137,15 +145,19 @@
 
   function render() {
     const r = parseHash();
+    const sameView = lastHash === location.hash;
+    if (!sameView) shown = PAGE;
+    lastHash = location.hash;
     let body;
     if (r.seg[0] === 'browse' && DIMS[r.seg[1]]) body = viewBrowse(r.seg[1]);
     else if (r.seg[0] === 'person' && BY_SLUG.has(r.seg[1])) body = viewProfile(BY_SLUG.get(r.seg[1]));
     else if (r.seg[0] === 'net' && BY_SLUG.has(r.seg[1])) body = viewNetwork(BY_SLUG.get(r.seg[1]));
     else if (r.seg[0] === 'list') body = viewList(r);
+    else if (r.seg[0] === 'nls') body = viewNls();
     else body = viewHub();
 
     app.innerHTML = chrome(body, r);
-    window.scrollTo(0, 0);
+    if (!sameView) window.scrollTo(0, 0);
     if (r.seg[0] === 'net') mountGraph(r.seg[1]);
     wire();
   }
@@ -154,10 +166,13 @@
     const m = DATA.meta;
     return `<header class="site">
       <a class="brand" href="#/">⚖️ <span>${esc(m.title)}</span></a>
-      <nav>
-        <a href="#/"${!r.seg.length ? ' class="on"' : ''}>Browse</a>
-        <a href="#/list"${r.seg[0] === 'list' ? ' class="on"' : ''}>Directory</a>
-      </nav>
+      <nav>${[['#/', 'Home', !r.seg.length],
+        ['#/list?side=litigation', 'Litigators', r.seg[0] === 'list' && r.dims.side === 'litigation'],
+        ['#/list?side=transactional', 'Transactional', r.seg[0] === 'list' && r.dims.side === 'transactional'],
+        ['#/nls', 'NLS alumni', r.seg[0] === 'nls'],
+        ['#/browse/chamber', 'Firms', r.seg[1] === 'chamber'],
+        ['#/list', 'Everyone', r.seg[0] === 'list' && !r.dims.side],
+      ].map(([href, label, on]) => `<a href="${href}"${on ? ' class="on"' : ''}>${label}</a>`).join('')}</nav>
       <form class="topsearch" data-search><input type="search" name="q" value="${esc(r.q)}" placeholder="Search…"></form>
     </header>
     <div class="private-banner">
@@ -196,6 +211,11 @@
           <li><strong>${dimValues('city').length}</strong> cities</li>
         </ul>
       </header>
+      <section class="sections">
+        <a href="#/list?side=litigation"><strong>Litigators</strong>${PEOPLE.filter(p => p.sides.includes('litigation')).length} people who appear in court</a>
+        <a href="#/list?side=transactional"><strong>Transactional lawyers</strong>${PEOPLE.filter(p => p.sides.includes('transactional')).length} people, with their firms and deals</a>
+        <a href="#/nls"><strong>NLS alumni</strong>${PEOPLE.filter(p => p.nls).length} people</a>
+      </section>
       <section class="dim-grid">${dims}</section>
       ${seniors.length ? `<div class="hub-cols"><section>
         <h2>Senior Advocates</h2>
@@ -203,6 +223,25 @@
         <p><a href="${listHref({ standing: 'senior_advocate' })}">All Senior Advocates →</a></p>
       </section></div>` : ''}
     </div>`;
+  }
+
+  function paged(rows) {
+    return `<div class="cards">${rows.slice(0, shown).map(card).join('')}</div>` +
+      (rows.length > shown ? `<button class="more" data-more>Show more (${rows.length - shown} left)</button>` : '');
+  }
+
+  function viewNls() {
+    const alumni = PEOPLE.filter(p => p.nls)
+      .sort((a, b) => (a.batch || 9999) - (b.batch || 9999) || a.name.localeCompare(b.name));
+    const groups = [['Litigators', p => p.sides.includes('litigation')],
+      ['Transactional', p => p.sides.includes('transactional') && !p.sides.includes('litigation')],
+      ['Bench, academia and others', p => !p.sides.length]];
+    return `<h1>NLS alumni</h1>
+      <p class="meta">${alumni.length} people recorded as having studied at NLSIU. The list is only as complete as the sources behind this snapshot.</p>
+      ${groups.map(([label, test]) => {
+        const rows = alumni.filter(test);
+        return rows.length ? `<section><h2>${label} (${rows.length})</h2><div class="cards">${rows.map(card).join('')}</div></section>` : '';
+      }).join('')}`;
   }
 
   function viewBrowse(key) {
@@ -256,14 +295,15 @@
       </aside>
       <section class="results">
         <div class="results-head">
-          <h1>Directory</h1>
+          <h1>${{ litigation: 'Litigators', transactional: 'Transactional lawyers' }[r.dims.side] || 'Directory'}</h1>
           <p class="count"><strong>${rows.length}</strong> ${rows.length === 1 ? 'person' : 'people'}</p>
           <div class="sort"><label>Sort <select data-sort>
             ${Object.entries(SORTS).map(([v, l]) => `<option value="${v}"${r.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
           </select></label></div>
         </div>
         ${chips.length ? `<div class="chips">${chips.join('')}<a class="chip clear" href="#/list">Clear all</a></div>` : ''}
-        ${rows.length ? `<div class="cards">${rows.map(card).join('')}</div>`
+        <label class="bare-toggle"><input type="checkbox" data-bare${showBare ? ' checked' : ''}> Include bare roll and register entries</label>
+        ${rows.length ? paged(rows)
                       : `<p class="empty">Nothing matches. <a href="#/list">Start over</a>.</p>`}
       </section></div>`;
   }
@@ -275,13 +315,15 @@
     const facts = [TITLES[p.designation] || p.designation,
       p.years != null ? p.years + ' yrs' : null,
       p.batch ? 'Class of ' + p.batch : null, p.city].filter(Boolean);
-    return `<article class="card">
+    return `<article class="card ${p.sides.map(s => 'is-' + s).join(' ')}">
       <div class="card-head"><h3><a href="#/person/${esc(p.slug)}">${esc(name(p))}</a></h3>
+        ${p.sides.map(s => `<span class="badge side-${s}">${SIDES[s]}</span>`).join('')}
         ${p.senior ? `<span class="badge senior">Senior Advocate${p.senior_year ? ' ' + p.senior_year : ''}</span>` : ''}
         ${p.aor ? `<span class="badge aor">AoR${p.aor_year ? ' ' + p.aor_year : ''}</span>` : ''}
         ${p.status !== 'practising' ? `<span class="badge status">${esc(p.status.replace(/_/g, ' '))}</span>` : ''}
       </div>
       <p class="meta">${facts.map(esc).join(' · ')} <span class="vtag ${vc}" title="${esc(vh)}">${vl}</span></p>
+      ${p.affiliations[0] ? `<p class="meta"><a href="${listHref({ chamber: p.affiliations[0].slug })}">${esc(p.affiliations[0].name)}</a></p>` : ''}
       ${p.headline ? `<p class="headline">${esc(p.headline)}</p>` : ''}
       <div class="tags">
         ${p.areas.filter(a => a.emphasis === 'primary').slice(0, 4).map(a =>
@@ -358,6 +400,9 @@
             `<li><div class="note-top"><span class="note-kind k-${esc(n.kind)}">${esc(n.kind)}</span>
              <span class="meta">${esc(n.occurred_on || (n.created_at || '').slice(0, 10))}</span></div>
              <p>${esc(n.body)}</p></li>`).join('')}</ul>`, 'notes') : ''}
+          ${sec('Reported deals', p.deals.length ? `<ul>${p.deals.map(d => `<li>${/^https?:/.test(d.url || '')
+            ? `<a href="${esc(d.url)}" rel="noopener noreferrer">${esc(d.title)}</a>` : esc(d.title)}
+            <span class="meta">${[d.year, d.value].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>` : '')}
           ${sec('About', [p.short_bio, p.long_bio].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join(''))}
           ${sec('Practice areas', ['primary', 'secondary', 'occasional'].map(areaGroup).join(''))}
           ${sec('Courts and forums', p.courts.length ? `<ul class="court-list">${p.courts.map(c =>
@@ -544,6 +589,10 @@
 
   // --- events ---------------------------------------------------------------
   function wire() {
+    const more = document.querySelector('[data-more]');
+    if (more) more.addEventListener('click', () => { const y = scrollY; shown += PAGE; render(); scrollTo(0, y); });
+    const bare = document.querySelector('[data-bare]');
+    if (bare) bare.addEventListener('change', () => { showBare = bare.checked; render(); });
     for (const form of document.querySelectorAll('[data-search]')) {
       form.addEventListener('submit', e => {
         e.preventDefault();

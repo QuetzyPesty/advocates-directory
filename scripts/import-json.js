@@ -166,6 +166,9 @@ function importPerson(p) {
   // In merge mode a collection is only replaced when the record carries it, so
   // an overlay that supplies courts cannot delete someone's practice areas.
   for (const [table, key] of Object.entries(OWNS)) {
+    // Courts accumulate in merge mode: several overlays each know of different
+    // ones, and the insert below already replaces the same court.
+    if (MERGE && key === 'courts') continue;
     if (!MERGE || p[key] !== undefined) wipe(table);
   }
   // person_note is deliberately NOT wiped — those are the owner's own words and
@@ -182,6 +185,13 @@ function importPerson(p) {
     run(`INSERT OR REPLACE INTO person_court (person_id, court_id, frequency, since_year, note)
          VALUES (?,?,?,?,?)`,
         [personId, idBySlug('court', c.slug), c.frequency || 'regular', c.since_year ?? null, c.note ?? null]);
+  }
+
+  // Never displayed or exported; see person_activity in the schema.
+  for (const a of p.activity || []) {
+    run(`INSERT OR REPLACE INTO person_activity
+         (person_id, court_id, listings, days, window_days, first_day, last_day) VALUES (?,?,?,?,?,?,?)`,
+        [personId, idBySlug('court', a.court), a.listings, a.days, a.window_days, a.first, a.last]);
   }
 
   for (const l of p.languages || []) {

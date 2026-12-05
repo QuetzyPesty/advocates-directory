@@ -133,6 +133,55 @@ note('frequency thresholds', `"primary" at ${PRIMARY_AT}+ listings in the window
   `otherwise "occasional". Over a short window almost everyone is occasional; the labels only mean something ` +
   `once months of lists have accumulated.`);
 
+// High Court lists give court practice only: their layout does not say reliably
+// enough who shared a side, so no edges are drawn from them.
+const HC = { delhi: 'delhi-hc', karnataka: 'karnataka-hc' };
+const bySlug = new Map(people.map(p => [p.slug, p]));
+const person = slug => {
+  if (!bySlug.has(slug)) { const p = { slug, courts: [] }; people.push(p); bySlug.set(slug, p); }
+  return bySlug.get(slug);
+};
+const activity = (court, byDay, window) => ({
+  court, listings: byDay.listings, days: byDay.days.size, window_days: window.length,
+  first: window[0], last: window[window.length - 1],
+});
+for (const [slug, p] of perPerson) person(slug).activity = [activity('supreme-court-of-india', p, days)];
+
+const hcSources = new Map();
+for (const [dir, court] of Object.entries(HC)) {
+  const base = path.join(ROOT, 'data', 'hc-lists', dir);
+  if (!fs.existsSync(base)) continue;
+  const dayFiles = fs.readdirSync(base).filter(f => f.endsWith('.jsonl.gz')).sort();
+  const window = dayFiles.map(f => f.slice(0, 10));
+  const known = new Map();
+  for (const f of dayFiles) {
+    for (const line of zlib.gunzipSync(fs.readFileSync(path.join(base, f))).toString().split('\n')) {
+      if (!line) continue;
+      const r = JSON.parse(line);
+      const hit = index.get(normaliseName(r.name));
+      if (!hit || new Set(hit).size !== 1) continue;
+      if (!known.has(hit[0])) known.set(hit[0], { listings: 0, days: new Set() });
+      known.get(hit[0]).listings++;
+      known.get(hit[0]).days.add(r.date);
+    }
+  }
+  for (const [slug, k] of known) {
+    const p = person(slug);
+    p.courts.push({
+      slug: court,
+      frequency: k.listings >= PRIMARY_AT ? 'primary' : k.listings >= REGULAR_AT ? 'regular' : 'occasional',
+      note: `Name appears on ${k.days.size} of ${window.length} collected cause lists (${window[0]} to ${window[window.length - 1]}). Matched by name only.`,
+    });
+    (p.activity ||= []).push(activity(court, k, window));
+    if (!hcSources.has(slug)) hcSources.set(slug, []);
+    hcSources.get(slug).push({
+      kind: 'cause_list', title: `${dir === 'delhi' ? 'Delhi' : 'Karnataka'} High Court cause lists`,
+      note: 'Derived by scripts/derive-cause-lists.js.',
+    });
+  }
+  note(`${dir} lists`, `${known.size} people matched by exact unambiguous name over ${window.length} days.`);
+}
+
 // --- 2. who appears with whom ----------------------------------------------
 
 const byCase = new Map();
@@ -200,7 +249,7 @@ const source = {
   url: 'https://www.sci.gov.in/cause-list/', retrieved_at: new Date().toISOString().slice(0, 10),
   note: `Derived from ${files.length} daily lists by scripts/derive-cause-lists.js.`,
 };
-for (const p of people) p.sources = [source];
+for (const p of people) p.sources = [...(perPerson.has(p.slug) ? [source] : []), ...(hcSources.get(p.slug) || [])];
 
 const out = {
   // An overlay, not a record of truth: these entries carry only court practice,

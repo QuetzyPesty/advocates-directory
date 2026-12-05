@@ -26,6 +26,15 @@ const EXTRA_CSS = `
 .profile-actions:empty { display: none; }
 #graph { height: 600px; }
 .hub-cols { grid-template-columns: 1fr; }
+.badge.side-litigation { background: var(--accent); color: #fff; }
+.badge.side-transactional { background: var(--green); color: #fff; }
+.card.is-transactional { border-left: 4px solid var(--green); }
+.card.is-litigation { border-left: 4px solid var(--accent); }
+header.site nav { flex-wrap: wrap; }
+.sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.sections a { display: block; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); text-decoration: none; }
+.sections strong { display: block; font-size: 1.15rem; }
+.more, .bare-toggle { margin: 1rem 0; font: inherit; }
 `;
 
 const argv = process.argv.slice(2);
@@ -124,6 +133,37 @@ const sources = (() => {
   return map;
 })();
 
+// Which side of the profession someone is on, from where we learned of them.
+// The activity score is deliberately not read here.
+const slugsIn = (...f) => {
+  const file = path.join(ROOT, 'data', ...f);
+  return new Set(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).people.map(p => p.slug) : []);
+};
+const fromDeals = slugsIn('firm-partners.json');
+const listedLitigators = slugsIn('private', 'nls-litigators.json');
+const noted = section => new Set(all(`SELECT DISTINCT person_id AS id FROM person_note WHERE body = ?`,
+  [`Listed under "${section}".`]).map(r => r.id));
+const notedLit = noted('Litigators'), notedTx = noted('Transactions');
+const sidesOf = p => {
+  const sides = [];
+  const onBench = ['judge', 'retired_judge'].includes(p.designation);
+  if (!onBench && (p.is_senior_advocate || p.is_aor || (courts.get(p.id) || []).length ||
+      listedLitigators.has(p.slug) || notedLit.has(p.id))) sides.push('litigation');
+  if (fromDeals.has(p.slug) || notedTx.has(p.id)) sides.push('transactional');
+  return sides;
+};
+
+const deals = byPerson('deals', `
+  SELECT pm.person_id, m.title, m.year, m.url, m.value_raw AS value
+  FROM person_matter pm JOIN matter m ON m.id = pm.matter_id ORDER BY m.year DESC, m.title`);
+
+const related = new Set(all(`SELECT from_person_id AS id FROM relationship
+                             UNION SELECT to_person_id FROM relationship`).map(r => r.id));
+// A record that is only a roll or register entry: a name and, at most, one court.
+const isBare = p => !related.has(p.id) && !p.headline && !p.short_bio && !p.long_bio &&
+  !(areas.get(p.id) || []).length && !(education.get(p.id) || []).length &&
+  !(affiliations.get(p.id) || []).length && (courts.get(p.id) || []).length <= 1;
+
 let people2 = people;
 if (SUBSTANTIVE) {
   const hasRel = new Set(all(`SELECT from_person_id AS id FROM relationship
@@ -180,6 +220,8 @@ const dataset = {
     enrolment: p.enrolment_number, enrolment_year: p.enrolment_year,
     bar_council: p.bar_council_name, fee_band: p.fee_band,
     verification: p.verification_status,
+    sides: sidesOf(p), bare: isBare(p), deals: deals.get(p.id) || [],
+    nls: (education.get(p.id) || []).some(e => e.slug === 'nls-bengaluru'),
     interns: !!p.accepts_interns, intern_note: p.intern_intake_note,
     direct: p.accepts_direct_briefs, pro_bono: !!p.takes_pro_bono,
     legal_aid: !!p.legal_aid_panel, mentors: !!p.available_for_mentoring,

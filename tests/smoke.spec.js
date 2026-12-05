@@ -110,3 +110,40 @@ test('hash routing survives a reload', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#app')).toContainText(/By chamber or firm/i);
 });
+
+// SPEC 6, 9: the two sides are separate, and bare entries stay out until asked for.
+test('litigator and transactional sections are distinct and paged', async ({ page }) => {
+  const errors = consoleErrors(page);
+  await page.goto('/index.html');
+  for (const [label, badge] of [['Litigators', 'litigation'], ['Transactional', 'transactional']]) {
+    await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click();
+    await expect(page.locator('.card').first()).toBeVisible();
+    expect(await page.locator('.card').count()).toBe(60);
+    await expect(page.locator(`.card:not(.is-${badge})`)).toHaveCount(0);
+  }
+  await page.locator('[data-more]').click();
+  await expect(page.locator('.card')).toHaveCount(120);
+  expect(errors).toEqual([]);
+});
+
+test('bare entries are hidden by default', async ({ page }) => {
+  await page.goto('/index.html#/list');
+  const count = async () => Number(await page.locator('.count strong').textContent());
+  const before = await count();
+  await page.locator('[data-bare]').check();
+  await expect.poll(count).toBeGreaterThan(before);
+});
+
+test('the NLS section is reachable from the top navigation', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.getByRole('navigation').getByRole('link', { name: 'NLS alumni' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'NLS alumni' })).toBeVisible();
+  const d = await dataset(page);
+  await expect(page.locator('.card')).toHaveCount(d.people.filter(p => p.nls).length);
+});
+
+// SPEC 4: the activity score is never published.
+test('the payload carries no activity score', async ({ page }) => {
+  await page.goto('/index.html');
+  expect(JSON.stringify(await dataset(page))).not.toMatch(/window_days|"activity"|"score"|value_inr/);
+});
