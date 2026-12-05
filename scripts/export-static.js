@@ -24,7 +24,8 @@ import { ROOT, all } from '../src/db.js';
 const EXTRA_CSS = `
 .private-banner strong { color: var(--accent); }
 .profile-actions:empty { display: none; }
-#graph { height: 600px; }
+#graph { height: 600px; touch-action: none; }
+.net-controls { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: .5rem 0; }
 .hub-cols { grid-template-columns: 1fr; }
 .badge.side-litigation { background: var(--accent); color: #fff; }
 .badge.side-transactional { background: var(--green); color: #fff; }
@@ -144,13 +145,21 @@ const listedLitigators = slugsIn('private', 'nls-litigators.json');
 const noted = section => new Set(all(`SELECT DISTINCT person_id AS id FROM person_note WHERE body = ?`,
   [`Listed under "${section}".`]).map(r => r.id));
 const notedLit = noted('Litigators'), notedTx = noted('Transactions');
+const CORPORATE_AREAS = new Set(['ma-transactions', 'private-equity-vc', 'banking-finance',
+  'company-law', 'securities-law', 'competition-law']);
+const CORPORATE_ROLE = /general counsel|vice.president|transaction|corporate (lawyer|law)/i;
+const firms = new Set(all(`SELECT DISTINCT person_id AS id FROM person_affiliation pa
+  JOIN organisation o ON o.id = pa.organisation_id WHERE o.type = 'law_firm'`).map(r => r.id));
+// Everyone is on one side at most. Standing at the Bar settles it for litigation;
+// failing that, corporate evidence outweighs a court matched by name alone.
 const sidesOf = p => {
-  const sides = [];
-  const onBench = ['judge', 'retired_judge'].includes(p.designation);
-  if (!onBench && (p.is_senior_advocate || p.is_aor || (courts.get(p.id) || []).length ||
-      listedLitigators.has(p.slug) || notedLit.has(p.id))) sides.push('litigation');
-  if (fromDeals.has(p.slug) || notedTx.has(p.id)) sides.push('transactional');
-  return sides;
+  if (['judge', 'retired_judge'].includes(p.designation)) return [];
+  if (p.is_senior_advocate || p.is_aor || listedLitigators.has(p.slug) || notedLit.has(p.id)) return ['litigation'];
+  const mine = areas.get(p.id) || [];
+  if (fromDeals.has(p.slug) || notedTx.has(p.id) || p.designation === 'in_house_counsel' || firms.has(p.id) ||
+      CORPORATE_ROLE.test(p.headline || '') ||
+      mine.some(a => a.emphasis === 'primary' && CORPORATE_AREAS.has(a.slug))) return ['transactional'];
+  return (courts.get(p.id) || []).length ? ['litigation'] : [];
 };
 
 const deals = byPerson('deals', `

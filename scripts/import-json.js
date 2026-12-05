@@ -96,6 +96,9 @@ function linkOrganisationHeads(orgs) {
 }
 
 function importPerson(p) {
+  // Register placeholders and one-letter entries identify nobody.
+  if (p.full_name && (/no name/i.test(p.full_name) || p.full_name.replace(/[^a-z]/gi, '').length < 2)) return;
+
   // A merge overlay describes people who should already exist. If one does not,
   // there is no name to insert — say so rather than failing on NOT NULL.
   if (MERGE && !p.full_name && !one(`SELECT id FROM person WHERE slug = ?`, [p.slug])) {

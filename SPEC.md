@@ -19,6 +19,10 @@ A directory of Indian advocates showing who they are, which courts they appear i
 9. Litigators and transactional lawyers are clearly distinguished; transactional profiles show firm and reported deals.
 10. NLS alumni have their own section, reachable from the top navigation.
 
+11. Deceased people are hidden unless asked for, and remain in relationship views.
+12. Placeholder records that identify nobody are not imported.
+13. The network view stays readable for the best-connected person (capped, filterable).
+
 ## Out of scope
 Win/loss or outcome ratings; client reviews; publishing contact details; CAPTCHA-protected sources.
 

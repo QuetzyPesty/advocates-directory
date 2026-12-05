@@ -147,3 +147,41 @@ test('the payload carries no activity score', async ({ page }) => {
   await page.goto('/index.html');
   expect(JSON.stringify(await dataset(page))).not.toMatch(/window_days|"activity"|"score"|value_inr/);
 });
+
+// SPEC 11: the deceased are hidden until asked for, but keep their relationships.
+test('deceased people are hidden by default', async ({ page }) => {
+  await page.goto('/index.html#/list');
+  await page.locator('[data-bare]').check();
+  const count = async () => Number(await page.locator('.count strong').textContent());
+  const before = await count();
+  const d = await dataset(page);
+  expect(d.people.some(p => p.status === 'deceased')).toBe(true);
+  await page.locator('[data-deceased]').check();
+  await expect.poll(count).toBeGreaterThan(before);
+});
+
+// SPEC 9: nobody is on both sides. SPEC 12: no placeholder records.
+test('sides are exclusive and placeholders are gone', async ({ page }) => {
+  await page.goto('/index.html');
+  const d = await dataset(page);
+  expect(d.people.filter(p => p.sides.length > 1)).toHaveLength(0);
+  expect(d.people.filter(p => /no name/i.test(p.name))).toHaveLength(0);
+});
+
+// SPEC 13: the best-connected person still gets a readable network.
+test('the network is capped and its controls work', async ({ page }) => {
+  const errors = consoleErrors(page);
+  await page.goto('/index.html');
+  const d = await dataset(page);
+  const degree = {};
+  for (const r of d.relationships) for (const s of [r.from, r.to]) degree[s] = (degree[s] || 0) + 1;
+  const [hub] = Object.entries(degree).sort((a, b) => b[1] - a[1])[0];
+  await page.goto(`/index.html#/net/${hub}`);
+  const shown = async () => Number(await page.locator('[data-netcount]').textContent());
+  expect(await shown()).toBeLessThanOrEqual(40);
+  await page.locator('[data-depth]').selectOption('2');
+  expect(await shown()).toBeLessThanOrEqual(40);
+  await page.locator('[data-cocounsel]').uncheck();
+  await expect(page.locator('canvas')).toBeVisible();
+  expect(errors).toEqual([]);
+});

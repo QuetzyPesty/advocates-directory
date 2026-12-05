@@ -31,7 +31,11 @@
   // Each one: how to pull values off a person, and how to filter by one.
   const SIDES = { litigation: 'Litigator', transactional: 'Transactional' };
   const PAGE = 60;
-  let shown = PAGE, showBare = false, lastHash = null;
+  let shown = PAGE, showBare = false, showDeceased = false, lastHash = null;
+  // The deceased stay in the data so that relationships still resolve.
+  const living = p => showDeceased || p.status !== 'deceased';
+  const net = { depth: 1, coCounsel: true };
+  const NET_MAX = 40;
 
   const DIMS = {
     side: { label: 'Side of practice', blurb: 'Litigation or transactions', icon: '⇄',
@@ -74,7 +78,7 @@
 
   function dimValues(key) {
     const counts = new Map();
-    for (const p of PEOPLE) {
+    for (const p of PEOPLE.filter(living)) {
       for (const [slug, name] of DIMS[key].values(p)) {
         if (!counts.has(slug)) counts.set(slug, { slug, name, n: 0 });
         counts.get(slug).n++;
@@ -99,7 +103,7 @@
 
   // --- filtering ------------------------------------------------------------
   function applyFilters(f) {
-    let rows = PEOPLE.slice();
+    let rows = PEOPLE.filter(living);
     if (f.q) {
       const terms = f.q.toLowerCase().split(/\s+/).filter(Boolean);
       rows = rows.filter(p => {
@@ -212,9 +216,9 @@
         </ul>
       </header>
       <section class="sections">
-        <a href="#/list?side=litigation"><strong>Litigators</strong>${PEOPLE.filter(p => p.sides.includes('litigation')).length} people who appear in court</a>
-        <a href="#/list?side=transactional"><strong>Transactional lawyers</strong>${PEOPLE.filter(p => p.sides.includes('transactional')).length} people, with their firms and deals</a>
-        <a href="#/nls"><strong>NLS alumni</strong>${PEOPLE.filter(p => p.nls).length} people</a>
+        <a href="#/list?side=litigation"><strong>Litigators</strong>${PEOPLE.filter(p => living(p) && p.sides.includes('litigation')).length} people who appear in court</a>
+        <a href="#/list?side=transactional"><strong>Transactional lawyers</strong>${PEOPLE.filter(p => living(p) && p.sides.includes('transactional')).length} people, with their firms and deals</a>
+        <a href="#/nls"><strong>NLS alumni</strong>${PEOPLE.filter(p => p.nls && living(p)).length} people</a>
       </section>
       <section class="dim-grid">${dims}</section>
       ${seniors.length ? `<div class="hub-cols"><section>
@@ -231,7 +235,7 @@
   }
 
   function viewNls() {
-    const alumni = PEOPLE.filter(p => p.nls)
+    const alumni = PEOPLE.filter(p => p.nls && living(p))
       .sort((a, b) => (a.batch || 9999) - (b.batch || 9999) || a.name.localeCompare(b.name));
     const groups = [['Litigators', p => p.sides.includes('litigation')],
       ['Transactional', p => p.sides.includes('transactional') && !p.sides.includes('litigation')],
@@ -303,6 +307,7 @@
         </div>
         ${chips.length ? `<div class="chips">${chips.join('')}<a class="chip clear" href="#/list">Clear all</a></div>` : ''}
         <label class="bare-toggle"><input type="checkbox" data-bare${showBare ? ' checked' : ''}> Include bare roll and register entries</label>
+        <label class="bare-toggle"><input type="checkbox" data-deceased${showDeceased ? ' checked' : ''}> Include deceased people</label>
         ${rows.length ? paged(rows)
                       : `<p class="empty">Nothing matches. <a href="#/list">Start over</a>.</p>`}
       </section></div>`;
@@ -450,43 +455,71 @@
       </div></div>`;
   }
 
+  // A readable neighbourhood: at most NET_MAX people, nearest and best-attested
+  // first. Chamber, family and firm ties outrank cause-list co-appearance.
+  function neighbourhood(root) {
+    const usable = e => BY_SLUG.has(e.other) && (net.coCounsel || !['co_counsel_with', 'opposed'].includes(e.type));
+    const rank = e => (['co_counsel_with', 'opposed', 'colleague_of'].includes(e.type) ? 0 : 10) + (e.strength || 3);
+    const seen = new Map([[root, 0]]);
+    let frontier = [root], total = 0;
+    for (let d = 1; d <= net.depth; d++) {
+      const found = new Map();
+      for (const s of frontier) for (const e of edgesFor(s).filter(usable)) {
+        if (!seen.has(e.other)) found.set(e.other, Math.max(rank(e), found.get(e.other) || 0));
+      }
+      total += found.size;
+      frontier = [...found].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, Math.max(0, NET_MAX + 1 - seen.size)).map(([s]) => s);
+      for (const s of frontier) seen.set(s, d);
+    }
+    return { seen, total, direct: edgesFor(root).filter(usable) };
+  }
+
   function viewNetwork(p) {
+    const { seen, total, direct } = neighbourhood(p.slug);
     return `<div class="network-page">
       <header class="network-head">
         <h1>${esc(name(p))} — network</h1>
-        <p class="meta"><a href="#/person/${esc(p.slug)}">Back to profile</a></p>
+        <p class="meta"><a href="#/person/${esc(p.slug)}">Back to profile</a> ·
+          showing <span data-netcount>${seen.size - 1}</span> of ${total} connected people</p>
+        <div class="net-controls">
+          <label>Reach <select data-depth>
+            <option value="1"${net.depth === 1 ? ' selected' : ''}>Direct connections</option>
+            <option value="2"${net.depth === 2 ? ' selected' : ''}>Two steps</option></select></label>
+          <label><input type="checkbox" data-cocounsel${net.coCounsel ? ' checked' : ''}> Include cause-list co-appearances</label>
+        </div>
         <ul class="legend">${Object.entries(REL_CATS).map(([k, l]) =>
           `<li><i class="k-${k}"></i>${esc(l)}</li>`).join('')}</ul>
       </header>
       <div id="graph"></div>
-      <p class="meta hint">Drag to reposition · click a node to open the profile · scroll to zoom</p>
+      <p class="meta hint">Drag to move · click a person to centre the network on them · scroll to zoom</p>
+      <h2>Direct connections (${direct.length})</h2>
+      <ul>${direct.slice(0, 200).map(e => {
+        const o = BY_SLUG.get(e.other);
+        return `<li><a href="#/person/${esc(o.slug)}">${esc(o.name)}</a> <span class="meta">${esc(e.label)}${o.status === 'deceased' ? ' · deceased' : ''}</span></li>`;
+      }).join('')}</ul>
     </div>`;
   }
 
   // --- graph ----------------------------------------------------------------
+  let graphEvents = null;   // window listeners belonging to the mounted graph
+
   function mountGraph(rootSlug) {
     const host = document.getElementById('graph');
     if (!host) return;
-    const seen = new Map([[rootSlug, 0]]);
-    let frontier = [rootSlug];
-    for (let d = 1; d <= 2; d++) {
-      const next = [];
-      for (const s of frontier) for (const e of edgesFor(s)) {
-        if (!seen.has(e.other)) { seen.set(e.other, d); next.push(e.other); }
-      }
-      frontier = next;
-    }
-    const nodes = [...seen.keys()].filter(s => BY_SLUG.has(s)).map((s, i) => {
-      const p = BY_SLUG.get(s);
-      return { slug: s, name: p.name, headline: p.headline, city: p.city, depth: seen.get(s),
-               senior: p.senior, aor: p.aor, i,
-               r: s === rootSlug ? 13 : p.senior ? 10 : p.aor ? 8.5 : 7,
-               x: Math.cos(i) * (seen.get(s) * 110), y: Math.sin(i) * (seen.get(s) * 110),
-               vx: 0, vy: 0 };
+    const { seen } = neighbourhood(rootSlug);
+    const nodes = [...seen.keys()].map((s, i) => {
+      const p = BY_SLUG.get(s), depth = seen.get(s), angle = i * 2.4;
+      return { slug: s, name: p.name, depth, senior: p.senior, aor: p.aor, dead: p.status === 'deceased',
+               r: s === rootSlug ? 13 : p.senior ? 10 : 8,
+               x: Math.cos(angle) * depth * 150, y: Math.sin(angle) * depth * 150, vx: 0, vy: 0 };
     });
     const idx = new Map(nodes.map(n => [n.slug, n]));
     const links = DATA.relationships
-      .filter(r => idx.has(r.from) && idx.has(r.to))
+      .filter(r => idx.has(r.from) && idx.has(r.to) &&
+        (net.coCounsel || !['co_counsel_with', 'opposed'].includes(r.type)))
+      // Among the outer people only their ties inward are drawn; the rest is clutter.
+      .filter(r => idx.get(r.from).depth === 0 || idx.get(r.to).depth === 0 || idx.get(r.from).depth !== idx.get(r.to).depth)
       .map(r => ({ s: idx.get(r.from), t: idx.get(r.to), category: r.category, strength: r.strength || 3 }));
     runForce(host, nodes, links, rootSlug);
   }
@@ -499,7 +532,10 @@
     const canvas = document.createElement('canvas');
     host.innerHTML = ''; host.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    let W = 0, H = 0, alpha = 1, hovered = null, dragging = null, panning = null;
+    let W = 0, H = 0, alpha = 1, hovered = null, dragging = null, panning = null, moved = 0, zoomed = false;
+    graphEvents?.abort();
+    graphEvents = new AbortController();
+    const { signal } = graphEvents;
     const view = { x: 0, y: 0, k: 1 };
     const dpr = devicePixelRatio || 1;
 
@@ -529,7 +565,12 @@
         n.vx += -n.x * 0.006; n.vy += -n.y * 0.006;
         n.vx *= 0.82; n.vy *= 0.82; n.x += n.vx * alpha; n.y += n.vy * alpha;
       }
-      alpha = Math.max(0.05, alpha * 0.995);
+      alpha *= 0.99;
+      // Keep the whole network in frame until the reader takes over.
+      if (!zoomed) {
+        const wide = Math.max(...nodes.map(n => Math.abs(n.x)), 1), tall = Math.max(...nodes.map(n => Math.abs(n.y)), 1);
+        view.k = Math.min(1.2, (W / 2 - 70) / wide, (H / 2 - 40) / tall);
+      }
     }
 
     function draw() {
@@ -549,10 +590,10 @@
         ctx.globalAlpha = near ? 1 : 0.25;
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = n.slug === rootSlug ? '#7b2d26' : n.senior ? '#9a7b31'
-          : n.aor ? '#3c5a8a' : (dark ? '#4a453e' : '#c9c2b7');
+          : n.dead ? '#777' : n.aor ? '#3c5a8a' : (dark ? '#4a453e' : '#c9c2b7');
         ctx.fill();
         ctx.strokeStyle = dark ? '#1f1e1b' : '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-        if (view.k > 0.55 || n.slug === rootSlug || n === hovered) {
+        if (n.slug === rootSlug || n === hovered || (n.depth === 1 && nodes.length <= 26)) {
           ctx.fillStyle = n === hovered ? INK : MUTED;
           ctx.font = (n === hovered || n.slug === rootSlug ? '600 ' : '') +
             Math.max(10, 11 * view.k) + 'px system-ui, sans-serif';
@@ -572,25 +613,40 @@
       }
       return best;
     };
-    canvas.addEventListener('mousemove', e => {
+    canvas.addEventListener('pointermove', e => {
       const [mx, my] = rel(e);
-      if (dragging) { dragging.x = (mx - W / 2 - view.x) / view.k; dragging.y = (my - H / 2 - view.y) / view.k; alpha = Math.max(alpha, 0.5); }
-      else if (panning) { view.x += mx - panning[0]; view.y += my - panning[1]; panning = [mx, my]; }
+      if (dragging || panning) moved += Math.abs(e.movementX) + Math.abs(e.movementY);
+      if (dragging) { dragging.x = (mx - W / 2 - view.x) / view.k; dragging.y = (my - H / 2 - view.y) / view.k; zoomed = true; alpha = Math.max(alpha, 0.3); }
+      else if (panning) { view.x += mx - panning[0]; view.y += my - panning[1]; panning = [mx, my]; zoomed = true; }
       else { const h = pick(mx, my); if (h !== hovered) { hovered = h; canvas.style.cursor = h ? 'pointer' : 'grab'; } }
     });
-    canvas.addEventListener('mousedown', e => { const [mx, my] = rel(e); const n = pick(mx, my); if (n) dragging = n; else panning = [mx, my]; });
-    addEventListener('mouseup', () => { dragging = null; panning = null; });
-    canvas.addEventListener('click', e => { const n = pick(...rel(e)); if (n) location.hash = '#/person/' + n.slug; });
-    canvas.addEventListener('wheel', e => { e.preventDefault(); view.k = Math.min(3, Math.max(0.3, view.k * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
-    addEventListener('resize', resize);
+    canvas.addEventListener('pointerdown', e => { const [mx, my] = rel(e); const n = pick(mx, my); moved = 0; if (n) dragging = n; else panning = [mx, my]; });
+    addEventListener('pointerup', () => { dragging = null; panning = null; }, { signal });
+    canvas.addEventListener('click', e => {
+      const n = pick(...rel(e));
+      if (n && moved < 5) location.hash = (n.slug === rootSlug ? '#/person/' : '#/net/') + n.slug;
+    });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); zoomed = true; view.k = Math.min(3, Math.max(0.2, view.k * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
+    addEventListener('resize', resize, { signal });
     resize();
-    (function loop() { if (!document.body.contains(canvas)) return; step(); draw(); requestAnimationFrame(loop); })();
+    (function loop() {
+      if (!document.body.contains(canvas)) return;
+      if (alpha > 0.02) step();
+      draw();
+      requestAnimationFrame(loop);
+    })();
   }
 
   // --- events ---------------------------------------------------------------
   function wire() {
     const more = document.querySelector('[data-more]');
     if (more) more.addEventListener('click', () => { const y = scrollY; shown += PAGE; render(); scrollTo(0, y); });
+    const dead = document.querySelector('[data-deceased]');
+    if (dead) dead.addEventListener('change', () => { showDeceased = dead.checked; render(); });
+    const depth = document.querySelector('[data-depth]');
+    if (depth) depth.addEventListener('change', () => { net.depth = Number(depth.value); render(); });
+    const co = document.querySelector('[data-cocounsel]');
+    if (co) co.addEventListener('change', () => { net.coCounsel = co.checked; render(); });
     const bare = document.querySelector('[data-bare]');
     if (bare) bare.addEventListener('change', () => { showBare = bare.checked; render(); });
     for (const form of document.querySelectorAll('[data-search]')) {
