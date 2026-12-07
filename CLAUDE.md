@@ -14,7 +14,7 @@ Node 22.5+ (built-in `node:sqlite`), no runtime dependencies. Playwright for tes
 - `.github/workflows/` – cause list, AoR roll, Pages deploy
 
 ## Commands
-- `npm run build` (destructive rebuild), `npm start`, `npm run export`, `npm test`, `npm run test:unit`
+- `npm run build` (destructive rebuild), `npm start`, `npm run export`, `npm run serve` (dist with live-saved notes/links), `npm test`, `npm run test:unit`
 - `npm run scrape:hc` (Delhi and Karnataka lists), `npm run derive:causelist`, `npm run duplicates`
 
 ## Gotchas

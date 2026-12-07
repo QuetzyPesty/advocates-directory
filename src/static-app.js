@@ -90,17 +90,135 @@
   }
 
   // --- relationships --------------------------------------------------------
-  const EDGES = new Map();
-  for (const r of DATA.relationships) {
-    push(EDGES, r.from, { ...r, other: r.to, type: r.type, label: r.label });
-    push(EDGES, r.to, {
-      ...r, other: r.from,
-      type: r.symmetric ? r.type : (r.inverse || r.type),
-      label: r.symmetric ? r.label : (DATA.inverseLabels[r.inverse] || r.label),
-    });
+  let EDGES = new Map();
+  function buildEdges() {
+    EDGES = new Map();
+    const have = new Set(DATA.relationships.map(r => r.from + '|' + r.to + '|' + r.type));
+    const manual = [];
+    for (const l of visibleLinks()) {
+      const t = RTYPES.get(l.type);
+      if (!t || !BY_SLUG.has(l.from) || !BY_SLUG.has(l.to) || have.has(l.from + '|' + l.to + '|' + l.type)) continue;
+      manual.push({ from: l.from, to: l.to, type: l.type, label: t.label, inverse: t.inverse, symmetric: t.symmetric,
+        category: t.category, start_year: null, end_year: null, verified: false, note: l.note || null,
+        context: [], manual: true, id: l.id });
+    }
+    for (const r of [...DATA.relationships, ...manual]) {
+      push(EDGES, r.from, { ...r, other: r.to, type: r.type, label: r.label });
+      push(EDGES, r.to, {
+        ...r, other: r.from,
+        type: r.symmetric ? r.type : (r.inverse || r.type),
+        label: r.symmetric ? r.label : (DATA.inverseLabels[r.inverse] || r.label),
+      });
+    }
   }
   function push(map, k, v) { if (!map.has(k)) map.set(k, []); map.get(k).push(v); }
   function edgesFor(slug) { return EDGES.get(slug) || []; }
+
+  // --- your own notes and links ---------------------------------------------
+  // Kept in this browser (localStorage) and, when the page is served by
+  // `npm run serve`, also written to data/private/zz-my-annotations.json, which
+  // `npm run build` merges into the database. Only shown on your own machine.
+  const LOCAL = location.protocol === 'file:' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  const LIVE = LOCAL && location.protocol.startsWith('http');
+  const STORE = 'advocates-annotations-v1';
+  const RTYPES = new Map((DATA.relTypes || []).map(t => [t.code, t]));
+  const hashOf = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  const noteId = n => hashOf('n|' + n.slug + '|' + n.body);
+  const linkId = l => hashOf('l|' + l.from + '|' + l.to + '|' + l.type);
+  // What you can say about two people, read as: <this person> ___ <other person>.
+  const LINK_TYPES = [
+    ['chamber_junior_of', 'is a junior in the chambers of'],
+    ['former_chamber_junior_of', 'was formerly a junior in the chambers of'],
+    ['mentor_of', 'has as a junior in their chambers'],
+    ['colleague_of', 'is a colleague of'],
+    ['partner_of', 'is a partner of'],
+    ['co_counsel_with', 'is co-counsel with'],
+    ['led_by', 'is junior counsel to'],
+    ['leads', 'leads, as senior counsel'],
+    ['briefs', 'briefs (instructs)'],
+    ['briefed_by', 'is briefed by'],
+    ['opposed', 'regularly opposes in court'],
+    ['classmate_of', 'was a classmate of'],
+    ['taught_by', 'was taught by'],
+    ['law_clerk_to', 'was law clerk to'],
+    ['relative_of', 'is related to'],
+  ].filter(([c]) => RTYPES.has(c));
+  const NOTE_KINDS = [['note', 'Note'], ['impression', 'Impression'], ['met', 'Met'], ['todo', 'Follow up'], ['hearsay', 'Hearsay'], ['source', 'Source']];
+  const mine = { notes: [], links: [], deleted: [] };
+  let flash = '', saveState = '';
+  const seen = id => mine.notes.some(x => x.id === id) || mine.links.some(x => x.id === id);
+  function absorb(src) {
+    if (!src) return;
+    for (const g of src.people || []) for (const n of g.notes || []) {
+      const x = { slug: g.slug, body: n.body || n, kind: n.kind || 'note', at: n.occurred_on || '' };
+      x.id = noteId(x);
+      if (x.body && BY_SLUG.has(x.slug) && !seen(x.id)) mine.notes.push(x);
+    }
+    for (const r of src.relationships || []) {
+      const x = { from: r.from, to: r.to, type: r.type, note: r.note || '', at: '' };
+      x.id = linkId(x);
+      if (BY_SLUG.has(x.from) && BY_SLUG.has(x.to) && RTYPES.has(x.type) && !seen(x.id)) mine.links.push(x);
+    }
+    for (const d of src.deleted || []) if (!mine.deleted.includes(d)) mine.deleted.push(d);
+  }
+  const gone = x => mine.deleted.includes(x.id);
+  const visibleNotes = () => mine.notes.filter(x => !gone(x));
+  const visibleLinks = () => mine.links.filter(x => !gone(x));
+  function toFile() {
+    const by = new Map();
+    for (const n of visibleNotes()) {
+      if (!by.has(n.slug)) by.set(n.slug, []);
+      by.get(n.slug).push({ body: n.body, kind: n.kind, occurred_on: n.at || undefined });
+    }
+    return { _merge: true, _note: 'Your own notes and links, written by the page. Merged by npm run build.',
+      people: [...by].map(([slug, notes]) => ({ slug, notes })),
+      relationships: visibleLinks().map(l => ({ from: l.from, to: l.to, type: l.type, note: l.note || undefined })),
+      deleted: mine.deleted };
+  }
+  async function persist() {
+    try { localStorage.setItem(STORE, JSON.stringify(mine)); saveState = 'Saved in this browser.'; }
+    catch { saveState = 'Could not save in this browser.'; }
+    if (LIVE) {
+      try {
+        const r = await fetch('/api/annotations', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toFile()) });
+        if (r.ok && (await r.json()).ok) saveState = 'Saved to data/private/zz-my-annotations.json. Run npm run build && npm run export to fold it into the data.';
+      } catch { /* not the saving server: browser copy only */ }
+    }
+  }
+  if (LOCAL) {
+    try { const m = JSON.parse(localStorage.getItem(STORE) || 'null'); if (m) { mine.notes = m.notes || []; mine.links = m.links || []; mine.deleted = m.deleted || []; } } catch {}
+    absorb(DATA.annotations);
+  }
+  const addNote = (slug, body, kind) => {
+    const x = { slug, body, kind, at: new Date().toISOString().slice(0, 10) }; x.id = noteId(x);
+    mine.deleted = mine.deleted.filter(d => d !== x.id);
+    if (!seen(x.id)) mine.notes.push(x);
+  };
+  const addLink = (from, to, type, note) => {
+    const x = { from, to, type, note, at: '' }; x.id = linkId(x);
+    mine.deleted = mine.deleted.filter(d => d !== x.id);
+    const old = mine.links.find(l => l.id === x.id);
+    if (old) old.note = note; else mine.links.push(x);
+  };
+  const remove = id => { if (!mine.deleted.includes(id)) mine.deleted.push(id); };
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const NORM = new Map();
+  function findPeople(q, exclude) {
+    const terms = norm(q).split(' ').filter(Boolean);
+    if (!terms.length) return [];
+    const hits = [];
+    for (const p of PEOPLE) {
+      if (p.slug === exclude) continue;
+      let h = NORM.get(p.slug);
+      if (h === undefined) { h = norm(p.name); NORM.set(p.slug, h); }
+      if (terms.every(t => h.includes(t))) {
+        hits.push(p);
+        if (hits.length > 400) break;
+      }
+    }
+    return hits.sort((a, b) => (b.senior - a.senior) || (b.aor - a.aor) || a.name.localeCompare(b.name)).slice(0, 8);
+  }
+  buildEdges();
 
   // --- filtering ------------------------------------------------------------
   function applyFilters(f) {
@@ -159,6 +277,7 @@
     else if (r.seg[0] === 'person' && BY_SLUG.has(r.seg[1])) body = viewProfile(BY_SLUG.get(r.seg[1]));
     else if (r.seg[0] === 'net' && BY_SLUG.has(r.seg[1])) body = viewNetwork(BY_SLUG.get(r.seg[1]));
     else if (r.seg[0] === 'list') body = viewList(r);
+    else if (r.seg[0] === 'mine' && LOCAL) body = viewMine();
     else if (r.seg[0] === 'nls') body = viewNls();
     else if (r.seg[0] === 'approach') body = viewApproach(r);
     else if (r.seg[0] === 'chambers') body = viewChambers(r);
@@ -183,6 +302,7 @@
         ['#/nls', 'NLS alumni', r.seg[0] === 'nls'],
         ['#/browse/chamber', 'Firms', r.seg[1] === 'chamber'],
         ['#/list', 'Everyone', r.seg[0] === 'list' && !r.dims.side],
+        ...(LOCAL ? [['#/mine', 'My notes', r.seg[0] === 'mine']] : []),
       ].map(([href, label, on]) => `<a href="${href}"${on ? ' class="on"' : ''}>${label}</a>`).join('')}</nav>
       <form class="topsearch" data-search><input type="search" name="q" value="${esc(r.q)}" placeholder="Search…"></form>
     </header>
@@ -439,6 +559,46 @@
   const name = p => [p.honorific, p.name].filter(Boolean).join(' ');
   const range = (a, b) => a && b ? a + '–' + b : a ? a + '–present' : b ? 'until ' + b : '';
 
+  function minePanel(p) {
+    const mineNotes = visibleNotes().filter(n => n.slug === p.slug);
+    const opts = LINK_TYPES.map(([c, t], i) => `<option value="${c}"${i === 0 ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    const out = `<section class="panel mine-panel" id="mine"><h2>Your notes and links</h2>
+      <form data-link-form data-from="${esc(p.slug)}">
+        <p class="mine-sentence"><strong>${esc(name(p))}</strong>
+          <select name="type" aria-label="Relationship">${opts}</select></p>
+        <div class="picker"><input name="q" type="text" autocomplete="off" placeholder="Start typing a name, e.g. Nandakumar" aria-label="Other person">
+          <input type="hidden" name="other"><ul class="pick-list" data-pick-list></ul></div>
+        <p><input name="note" type="text" placeholder="Optional detail, e.g. since 2015"> <button type="submit">Add link</button>
+          <span class="mine-msg" data-link-msg>${esc(flash)}</span></p>
+      </form>
+      <form data-note-form data-slug="${esc(p.slug)}" class="note-form">
+        <select name="kind" aria-label="Kind of note">${NOTE_KINDS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+        <textarea name="body" rows="2" placeholder="Write a note about ${esc(name(p))}" required></textarea>
+        <button type="submit">Add note</button>
+      </form>
+      ${mineNotes.length ? `<ul class="note-list">${mineNotes.map(n => `<li><div class="note-top">
+        <span class="note-kind k-${esc(n.kind)}">${esc(n.kind)}</span><span class="meta">${esc(n.at)}</span>
+        <button type="button" class="link-btn" data-unmine="${esc(n.id)}">delete</button></div><p>${esc(n.body)}</p></li>`).join('')}</ul>` : ''}
+      <p class="meta">${esc(saveState)} <a href="#/mine">All your notes and links</a></p></section>`;
+    flash = '';
+    return out;
+  }
+
+  function viewMine() {
+    const nm = slug => { const o = BY_SLUG.get(slug); return `<a href="#/person/${esc(slug)}">${esc(o ? name(o) : slug)}</a>`; };
+    const links = visibleLinks(), notes = visibleNotes();
+    return `<div class="panel mine-page"><h1>Your notes and links</h1>
+      <p>${notes.length} notes, ${links.length} links. ${esc(saveState)}</p>
+      <p><button type="button" data-export>Download as file</button>
+        <label class="button">Load a file <input type="file" accept="application/json" data-import hidden></label></p>
+      <p class="meta">A downloaded file goes in <code>data/private/</code> as <code>zz-my-annotations.json</code>, then run
+        <code>npm run build &amp;&amp; npm run export</code>. With <code>npm run serve</code> that happens on every change except the rebuild.</p>
+      <h2>Links</h2>${links.length ? `<ul class="plain">${links.map(l => `<li>${nm(l.from)} <em>${esc((RTYPES.get(l.type) || {}).label || l.type)}</em> ${nm(l.to)}
+        ${l.note ? `<span class="meta">${esc(l.note)}</span>` : ''} <button type="button" class="link-btn" data-unmine="${esc(l.id)}">remove</button></li>`).join('')}</ul>` : '<p class="meta">None yet. Open a person and use "Your notes and links".</p>'}
+      <h2>Notes</h2>${notes.length ? `<ul class="plain">${notes.map(n => `<li>${nm(n.slug)} <span class="note-kind k-${esc(n.kind)}">${esc(n.kind)}</span>
+        ${esc(n.body)} <button type="button" class="link-btn" data-unmine="${esc(n.id)}">delete</button></li>`).join('')}</ul>` : '<p class="meta">None yet.</p>'}</div>`;
+  }
+
   function viewProfile(p) {
     const [vl, vc, vh] = VERIF[p.verification] || VERIF.unverified;
     const sec = (t, inner, cls) => inner ? `<section class="panel ${cls || ''}"><h2>${esc(t)}</h2>${inner}</section>` : '';
@@ -458,6 +618,7 @@
           ${e.context.map(c => `<span class="rel-ctx">${esc(c)}</span>`).join('')}
           ${range(e.start_year, e.end_year) ? `<span class="rel-years">${range(e.start_year, e.end_year)}</span>` : ''}
           ${e.verified ? '<span class="rel-verified">✓</span>' : ''}
+          ${e.manual ? `<span class="rel-mine">yours</span> <button type="button" class="link-btn" data-unmine="${esc(e.id)}">remove</button>` : ''}
           ${e.note ? `<p class="rel-note">${esc(e.note)}</p>` : ''}</li>`;
       }).join('')}</ul></div>`;
 
@@ -491,6 +652,7 @@
 
       <div class="profile-grid">
         <div class="profile-main">
+          ${LOCAL ? minePanel(p) : ''}
           ${p.notes && p.notes.length ? sec('Notes', `<ul class="note-list">${p.notes.map(n =>
             `<li><div class="note-top"><span class="note-kind k-${esc(n.kind)}">${esc(n.kind)}</span>
              <span class="meta">${esc(n.occurred_on || (n.created_at || '').slice(0, 10))}</span></div>
@@ -758,6 +920,68 @@
       location.hash = listHref(r.dims, { q: r.q, sort: sort.value });
     });
   }
+
+  const changed = async () => { buildEdges(); await persist(); render(); };
+  app.addEventListener('input', e => {
+    const q = e.target.closest && e.target.closest('[data-link-form] input[name=q]');
+    if (!q) return;
+    const form = q.form;
+    form.elements.other.value = '';
+    const list = form.querySelector('[data-pick-list]');
+    const hits = findPeople(q.value, form.dataset.from);
+    list.innerHTML = hits.map(h => `<li><button type="button" data-pick="${esc(h.slug)}">${esc(name(h))}
+      <span class="meta">${esc([h.senior ? 'Senior Advocate' : h.aor ? 'AoR' : '', h.city, h.headline].filter(Boolean).join(' · ').slice(0, 90))}</span></button></li>`).join('')
+      || (q.value.trim() ? '<li class="meta">No one by that name</li>' : '');
+  });
+  app.addEventListener('click', async e => {
+    const pick = e.target.closest('[data-pick]');
+    if (pick) {
+      const form = pick.closest('form'), o = BY_SLUG.get(pick.dataset.pick);
+      form.elements.other.value = o.slug; form.elements.q.value = name(o);
+      form.querySelector('[data-pick-list]').innerHTML = '';
+      form.elements.note.focus();
+      return;
+    }
+    const un = e.target.closest('[data-unmine]');
+    if (un) { remove(un.dataset.unmine); await changed(); return; }
+    if (e.target.closest('[data-export]')) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(toFile(), null, 1)], { type: 'application/json' }));
+      a.download = 'zz-my-annotations.json'; a.click(); URL.revokeObjectURL(a.href);
+    }
+  });
+  app.addEventListener('change', async e => {
+    const f = e.target.closest && e.target.closest('[data-import]');
+    if (!f || !f.files[0]) return;
+    try { absorb(JSON.parse(await f.files[0].text())); flash = ''; await changed(); }
+    catch { alert('That file could not be read.'); }
+  });
+  app.addEventListener('submit', async e => {
+    const lf = e.target.closest('[data-link-form]'), nf = e.target.closest('[data-note-form]');
+    if (!lf && !nf) return;
+    e.preventDefault();
+    if (nf) {
+      const body = nf.elements.body.value.trim();
+      if (!body) return;
+      addNote(nf.dataset.slug, body, nf.elements.kind.value);
+      await changed();
+      return;
+    }
+    let other = lf.elements.other.value;
+    if (!other) {
+      const hits = findPeople(lf.elements.q.value, lf.dataset.from);
+      if (hits.length === 1) other = hits[0].slug;
+    }
+    const msg = lf.querySelector('[data-link-msg]');
+    if (!other) { msg.textContent = 'Pick a person from the list first.'; lf.elements.q.focus(); return; }
+    addLink(lf.dataset.from, other, lf.elements.type.value, lf.elements.note.value.trim());
+    flash = 'Link added: see Relationships below.';
+    await changed();
+  });
+  if (LIVE) fetch('/api/annotations').then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    absorb(d); buildEdges(); persist(); render();
+  }).catch(() => {});
 
   addEventListener('hashchange', render);
   render();

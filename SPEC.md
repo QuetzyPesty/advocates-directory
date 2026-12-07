@@ -27,6 +27,7 @@ A directory of Indian advocates showing who they are, which courts they appear i
 15. "Who to approach" lists NLS alumni first, then people one step from an alum, then the most active, filterable by field, court and city.
 16. The chambers guide lists AoR firms by cause-list listings, with a field filter, case-type mix and a caveat that a listing is not a rating. Individuals get no published activity figure.
 17. Which advocates belong to an AoR firm is not claimed.
+18. On the user's own machine (file:// or localhost) the page lets them add notes to a person and link two people by typing a name (e.g. a junior to a senior's chambers). Links appear in both people's relationships and the network; both are saved in the browser, and with `npm run serve` also to `data/private/zz-my-annotations.json`, which `npm run build` merges into the database. Never shown or saved on the public site.
 
 ## Out of scope
 Win/loss or outcome ratings; client reviews; publishing contact details; CAPTCHA-protected sources.

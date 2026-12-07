@@ -22,6 +22,19 @@ import { ROOT, all } from '../src/db.js';
 
 // A few rules that only apply to the exported page.
 const EXTRA_CSS = `
+.mine-panel { border-left: 3px solid var(--accent); }
+.mine-sentence { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: 0 0 .4rem; }
+.picker { position: relative; max-width: 28rem; }
+.picker input[name=q] { width: 100%; }
+.pick-list { list-style: none; margin: 0; padding: 0; }
+.pick-list button { display: block; width: 100%; text-align: left; padding: .35rem .5rem; background: var(--bg, #fff); border: 1px solid #d0d0d0; border-top: 0; cursor: pointer; }
+.pick-list button:hover, .pick-list button:focus { background: #f1f1f1; }
+.note-form { display: flex; gap: .5rem; align-items: flex-start; margin: .6rem 0; }
+.note-form textarea { flex: 1; }
+.link-btn { background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 0 .3rem; }
+.rel-mine { font-size: .75em; background: var(--accent); color: #fff; border-radius: 3px; padding: 0 .3rem; }
+.mine-msg { color: var(--accent); margin-left: .5rem; }
+
 .private-banner strong { color: var(--accent); }
 .profile-actions:empty { display: none; }
 #graph { height: 600px; touch-action: none; }
@@ -266,6 +279,14 @@ const dataset = {
     },
   },
   inverseLabels: Object.fromEntries(inverseLabel),
+  relTypes: all(`SELECT code, label, inverse_code AS inverse, symmetric, category FROM relationship_type`)
+    .map(t => ({ ...t, symmetric: !!t.symmetric })),
+  // Your own notes and links (data/private/zz-my-annotations.json), so a fresh
+  // browser shows them. The file is gitignored, so the Pages build has none.
+  annotations: (() => {
+    const f = path.join(ROOT, 'data', 'private', 'zz-my-annotations.json');
+    try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; }
+  })(),
   people: people2.map(p => ({
     slug: p.slug, name: p.full_name, honorific: p.honorific,
     designation: p.designation, senior: !!p.is_senior_advocate, aor: !!p.is_aor,

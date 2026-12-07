@@ -23,6 +23,7 @@
     "scrape:wikipedia": "node scripts/scrape-wikipedia.js",
     "derive:causelist": "node scripts/derive-cause-lists.js",
     "export": "node scripts/export-static.js",
+    "serve": "node scripts/serve-dist.js",
     "test": "playwright test",
     "test:headed": "playwright test --headed"
   },
