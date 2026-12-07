@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { nameIndex, normaliseName } from './lib/cause-list.js';
+import { caseArea } from './lib/case-area.js';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
@@ -38,7 +39,7 @@ const opt = (n, d) => {
 const ROOT = path.resolve(import.meta.dirname, '..');
 const IN_DIR = path.resolve(ROOT, opt('in-dir', 'data/cause-lists'));
 const OUT = path.resolve(ROOT, opt('out', 'data/cause-list-derived.json'));
-const MIN_TOGETHER = Number(opt('min-together', 3));
+const MIN_TOGETHER = Number(opt('min-together', 5));
 const MIN_OPPOSED = Number(opt('min-opposed', 4));
 const PRIMARY_AT = Number(opt('primary-at', 20));
 const REGULAR_AT = Number(opt('regular-at', 5));
@@ -70,7 +71,8 @@ for (const f of files) {
 // The name is the durable key; the stored slug is only a fallback.
 const current = [];
 for (const f of fs.readdirSync(path.join(ROOT, 'data'))) {
-  if (!f.endsWith('.json') || f === 'import-template.json') continue;
+  // Its own previous output must not count as areas already on file.
+  if (!f.endsWith('.json') || f === 'import-template.json' || f === path.basename(OUT)) continue;
   try { current.push(...(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')).people || [])); }
   catch { /* not an import file */ }
 }
@@ -88,10 +90,38 @@ for (const r of rows) {
   }
 }
 
+// --- AoR codes ---------------------------------------------------------------
+// The Registry prints each AoR's code after their name, and most rows kept it, so
+// they never matched a name on the roll. The code is exact: resolve by it, and
+// check the name agrees so a stray number cannot attach a row to the wrong person.
+const byCode = new Map();
+const fullName = new Map();
+for (const p of current) {
+  fullName.set(p.slug, normaliseName(p.full_name || ''));
+  if (p.aor_code) byCode.set(String(p.aor_code), byCode.has(String(p.aor_code)) ? null : p.slug);
+}
+const chamberRows = new Map();
+let byCodeResolved = 0;
+for (const r of rows) {
+  const m = !r.slug && r.name && r.name.match(/^(.*\S)\s+(\d{2,4})$/);
+  if (!m) continue;
+  const [, before, code] = m;
+  const slug = byCode.get(code);
+  const name = fullName.get(slug) || '';
+  const last = name.split(' ').slice(-2).join(' ');
+  if (slug && (before.endsWith(name) || (last && before.endsWith(last)))) {
+    r.slug = slug; byCodeResolved++;
+  } else if (!byCode.has(code)) {
+    if (!chamberRows.has(code)) chamberRows.set(code, []);
+    chamberRows.get(code).push({ r, words: before.split(' ') });
+  }
+}
+
 const review = [];
 const note = (k, m) => review.push(`${k}: ${m}`);
 
 const resolved = rows.filter(r => r.slug);
+note('AoR codes', `${byCodeResolved} appearances were matched through the AoR code printed beside the name.`);
 if (rebound || orphaned) note('re-resolved against the current roll',
   `${rebound} appearances now point at a different slug than when they were scraped, and ${orphaned} no longer ` +
   `match anyone — the roll is reissued periodically and slugs move with it. Names are re-resolved on every ` +
@@ -109,9 +139,15 @@ if (ambiguous) note('ambiguous names', `${ambiguous} appearances matched more th
 // --- 1. court practice ------------------------------------------------------
 
 const perPerson = new Map();
+const areaCount = new Map();
 for (const r of resolved) {
   if (!perPerson.has(r.slug)) perPerson.set(r.slug, { listings: 0, days: new Set(), benches: new Set(), cases: new Set() });
   const p = perPerson.get(r.slug);
+  const area = caseArea(r.case);
+  if (area) {
+    if (!areaCount.has(r.slug)) areaCount.set(r.slug, new Map());
+    areaCount.get(r.slug).set(area, (areaCount.get(r.slug).get(area) || 0) + 1);
+  }
   p.listings++;
   p.days.add(r.date);
   if (r.court) p.benches.add(r.court);
@@ -145,6 +181,18 @@ const activity = (court, byDay, window) => ({
   court, listings: byDay.listings, days: byDay.days.size, window_days: window.length,
   first: window[0], last: window[window.length - 1],
 });
+// A practice area is suggested only where nothing better is on file: researched
+// records and registers outrank what a case type implies.
+const hasAreas = new Set(current.filter(p => p.practice_areas?.length).map(p => p.slug));
+for (const [slug, counts] of areaCount) {
+  if (hasAreas.has(slug)) continue;
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const areas = [...counts].filter(([, n]) => n >= 3 && n / total >= 0.25).sort((a, b) => b[1] - a[1]);
+  if (areas.length) person(slug).practice_areas = areas.map(([a, n]) => ({
+    slug: a, emphasis: n / total >= 0.5 ? 'primary' : 'secondary',
+    evidence_note: `${Math.round(100 * n / total)}% of ${total} classified cause-list entries were ${a.replace(/-/g, ' ')} matters.`,
+  }));
+}
 for (const [slug, p] of perPerson) person(slug).activity = [activity('supreme-court-of-india', p, days)];
 
 const hcSources = new Map();
@@ -251,6 +299,52 @@ const source = {
 };
 for (const p of people) p.sources = [...(perPerson.has(p.slug) ? [source] : []), ...(hcSources.get(p.slug) || [])];
 
+// --- AoR firms (chambers), identified by code ---------------------------------
+const STOP = new Set(['AND', 'ORS', 'ANR', 'OF', 'THE', 'STATE', 'UNION', 'INDIA']);
+const PARTY = /\b(OF|INDIA|BOARD|STATE|UNION|ORS|ANR|ANOTHER|OTHERS|SECURITIES|EXCHANGE|GOVERNMENT)\b/;
+const FIRM = /\b(CO|COMPANY|ASSOCIATES|PARTNERS|LAW|LEGAL|CHAMBERS?|ADVOCATES|AOR|LLP|MANGALDAS|ATTORNEYS)\b/;
+const chambers = [];
+let soloAors = 0;
+for (const [code, list] of chamberRows) {
+  if (list.length < 8) continue;
+  let name = null;
+  for (let k = 6; k >= 1 && !name; k--) {
+    const tally = new Map();
+    for (const { words } of list) if (words.length >= k) {
+      const s = words.slice(-k).join(' ');
+      tally.set(s, (tally.get(s) || 0) + 1);
+    }
+    const [best, n] = [...tally].sort((a, b) => b[1] - a[1])[0] || [];
+    if (best && n / list.length >= 0.6 && !PARTY.test(best) && best.split(' ')[0] !== 'AND' &&
+        best.split(' ').some(w => w.length > 2 && !STOP.has(w))) name = best;
+  }
+  if (!name || STOP.has(name.split(' ')[0])) continue;
+  // A code with no roll entry and a person's name is an individual AoR the roll lacks.
+  if (!FIRM.test(name)) { soloAors++; continue; }
+  const mine = list.map(x => x.r);
+  const bucket = new Map();
+  for (const r of mine) {
+    const key = `${r.court?.startsWith('REGISTRAR') ? 'registrar' : 'bench'}`;
+    const a = caseArea(r.case) || 'unclassified';
+    bucket.set(a, (bucket.get(a) || 0) + 1);
+    void key;
+  }
+  const pretty = name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/ Co$/, ' & Co').replace(/ Aor$/, '').replace(/ And (& )?Co$/, ' & Co').replace(/ On Record$/, '').replace(/Lawyer S /, "Lawyer's ");
+  chambers.push({
+    slug: `aor-firm-${code}`, name: pretty, type: 'chamber', code,
+    activity: [{
+      court: 'supreme-court-of-india', listings: mine.length,
+      days: new Set(mine.map(r => r.date)).size, window_days: days.length,
+      cases: new Set(mine.map(r => r.case)).size, areas: Object.fromEntries(bucket),
+      first: days[0], last: days[days.length - 1],
+    }],
+  });
+}
+chambers.sort((a, b) => b.activity[0].listings - a.activity[0].listings);
+note('chambers', `${chambers.length} AoR firms identified by code (8+ listings each); ${soloAors} further codes with 8+ listings belong ` +
+  `to individuals missing from the roll file and are not imported. A firm files under its own ` +
+  `name; which advocates act for it is not on the cause list, so membership is not claimed.`);
+
 const out = {
   // An overlay, not a record of truth: these entries carry only court practice,
   // and must not blank the name, practice areas or firm that other files own.
@@ -258,7 +352,7 @@ const out = {
   _note: `Generated by scripts/derive-cause-lists.js from ${files.length} daily cause lists in ` +
          `data/cause-lists/. Regenerate rather than editing — it is rebuilt from the .jsonl files every run.`,
   _review: review,
-  organisations: [], people, relationships, matters: [],
+  organisations: chambers, people, relationships, matters: [],
 };
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
@@ -268,6 +362,7 @@ console.log(`Wrote ${path.relative(ROOT, OUT)}`);
 console.log(`  sitting days      ${days.length}  (${days[0]} … ${days[days.length - 1]})`);
 console.log(`  appearances       ${rows.length}  (${resolved.length} resolved)`);
 console.log(`  people touched    ${people.length}`);
+console.log(`  chambers          ${chambers.length}`);
 console.log(`  co-counsel edges  ${relationships.filter(r => r.type === 'co_counsel_with').length}`);
 console.log(`  opposed edges     ${relationships.filter(r => r.type === 'opposed').length}`);
 console.log(`\nReview log:`);

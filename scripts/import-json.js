@@ -83,6 +83,13 @@ function importOrganisations(orgs) {
       website: o.website ?? null, founded_year: o.founded_year ?? null,
       size_band: o.size_band ?? null, description: o.description ?? null,
     });
+    for (const a of o.activity || []) {
+      run(`INSERT OR REPLACE INTO organisation_activity
+           (organisation_id, court_id, listings, days, window_days, cases, areas_json, first_day, last_day)
+           VALUES (?,?,?,?,?,?,?,?,?)`,
+          [idBySlug('organisation', o.slug), idBySlug('court', a.court), a.listings, a.days, a.window_days,
+           a.cases, JSON.stringify(a.areas || {}), a.first ?? null, a.last ?? null]);
+    }
     stats.organisations++;
   }
 }

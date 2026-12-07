@@ -22,3 +22,12 @@ test('Karnataka: wrapped names join, suffixes drop, ambiguous names are left out
   assert.deepEqual(r.appearances, [{ name: 'ASHA VERMA', slug: 'a', side: 'petitioner', case: 'WA 1/2026' }]);
   assert.equal(r.stats.ambiguous, 1);
 });
+
+import { caseArea } from '../scripts/lib/case-area.js';
+// SPEC 14
+test('case types map to practice areas', () => {
+  const t = { 'SLP(C) No. 5701/2021': 'civil-litigation', 'Crl.A. No. 5/2020': 'criminal',
+    'W.P.(Crl.) No. 1/2025': 'criminal', 'W.P.(C) No. 9/2024': 'writ-petitions', 'WA 1520/2026': 'writ-petitions',
+    'ITA 12/2024': 'tax', 'COMAP 99/2023': 'commercial', 'Diary No. 123/2026': null, '': null };
+  for (const [c, a] of Object.entries(t)) assert.equal(caseArea(c), a, c);
+});

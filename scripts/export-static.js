@@ -35,6 +35,10 @@ header.site nav { flex-wrap: wrap; }
 .sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
 .sections a { display: block; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); text-decoration: none; }
 .sections strong { display: block; font-size: 1.15rem; }
+.chambers { width: 100%; border-collapse: collapse; }
+.chambers th, .chambers td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mix { list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+.mix li { display: grid; grid-template-columns: 8rem 6rem 3rem; gap: .5rem; align-items: center; }
 .more, .bare-toggle { margin: 1rem 0; font: inherit; }
 `;
 
@@ -176,6 +180,22 @@ const isBare = p => !related.has(p.id) && !p.headline && !p.short_bio && !p.long
   !(areas.get(p.id) || []).length && !(education.get(p.id) || []).length &&
   !(affiliations.get(p.id) || []).length && (courts.get(p.id) || []).length <= 1;
 
+// Order only: the activity score decides who comes first, and is never exported.
+const rank = new Map(all(`SELECT person_id FROM v_activity_score ORDER BY score DESC, person_id`)
+  .map((r, i) => [r.person_id, i + 1]));
+
+// Chambers guide: AoR firms with their cause-list volume. Counts of listings only.
+const chambers = [...all(`
+  SELECT o.slug, o.name, c.slug AS court, COALESCE(c.short_name, c.name) AS court_name,
+         a.listings, a.days, a.window_days AS of_days, a.cases, a.areas_json AS mix, a.first_day, a.last_day
+  FROM organisation_activity a JOIN organisation o ON o.id = a.organisation_id JOIN court c ON c.id = a.court_id
+  WHERE o.slug LIKE 'aor-firm-%'`).reduce((m, r) => {
+    const x = m.get(r.slug) || { slug: r.slug, name: r.name, courts: [] };
+    x.courts.push({ slug: r.court, name: r.court_name, listings: r.listings, days: r.days, of_days: r.of_days,
+      cases: r.cases, mix: JSON.parse(r.mix), first: r.first_day, last: r.last_day });
+    return m.set(r.slug, x);
+  }, new Map()).values()];
+
 let people2 = people;
 if (SUBSTANTIVE) {
   const hasRel = new Set(all(`SELECT from_person_id AS id FROM relationship
@@ -188,6 +208,29 @@ if (SUBSTANTIVE) {
 const droppedThin = people.length - people2.length;
 
 const slugById = new Map(people2.map(p => [p.id, p.slug]));
+
+// Who among the NLS alumni is one step from each person: a shared firm or chamber,
+// or a recorded working relationship. The way in, not a recommendation.
+const nlsIds = new Set(people2.filter(p => p.status !== 'deceased' &&
+  (education.get(p.id) || []).some(e => e.slug === 'nls-bengaluru')).map(p => p.id));
+const near = new Map();
+const link = (a, b, how) => {
+  if (a === b || !nlsIds.has(b) || !ids.has(a)) return;
+  const list = near.get(a) || near.set(a, []).get(a);
+  if (list.length < 3 && !list.some(x => x.id === b)) list.push({ id: b, how });
+};
+for (const r of all(`SELECT from_person_id AS a, to_person_id AS b FROM relationship`)) {
+  link(r.a, r.b, 'worked with'); link(r.b, r.a, 'worked with');
+}
+const members = new Map();
+for (const r of all(`SELECT person_id, organisation_id FROM person_affiliation WHERE is_current = 1`)) {
+  if (!members.has(r.organisation_id)) members.set(r.organisation_id, []);
+  members.get(r.organisation_id).push(r.person_id);
+}
+for (const group of members.values()) {
+  if (group.length > 60) continue;
+  for (const a of group) for (const b of group) link(a, b, 'same firm');
+}
 
 const relationships = all(`
   SELECT r.from_person_id, r.to_person_id, r.type, rt.label, rt.inverse_code, rt.symmetric,
@@ -232,7 +275,8 @@ const dataset = {
     enrolment: p.enrolment_number, enrolment_year: p.enrolment_year,
     bar_council: p.bar_council_name, fee_band: p.fee_band,
     verification: p.verification_status,
-    sides: sidesOf(p), bare: isBare(p), deals: deals.get(p.id) || [],
+    sides: sidesOf(p), bare: isBare(p), rank: rank.get(p.id) || null,
+    near: (near.get(p.id) || []).map(x => ({ slug: slugById.get(x.id), how: x.how })).filter(x => x.slug), deals: deals.get(p.id) || [],
     nls: (education.get(p.id) || []).some(e => e.slug === 'nls-bengaluru'),
     interns: !!p.accepts_interns, intern_note: p.intern_intake_note,
     direct: p.accepts_direct_briefs, pro_bono: !!p.takes_pro_bono,
@@ -247,6 +291,7 @@ const dataset = {
     notes: notes.get(p.id) || [],
   })),
   relationships,
+  chambers,
 };
 
 // --- write ------------------------------------------------------------------

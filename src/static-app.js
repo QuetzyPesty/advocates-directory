@@ -3,6 +3,7 @@
 (function () {
   const DATA = JSON.parse(document.getElementById('dataset').textContent);
   const PEOPLE = DATA.people;
+  const CHAMBERS = DATA.chambers || [];
   const BY_SLUG = new Map(PEOPLE.map(p => [p.slug, p]));
   const app = document.getElementById('app');
 
@@ -136,7 +137,8 @@
     const q = new URLSearchParams(queryPart || '');
     const dims = {};
     for (const k of Object.keys(DIMS)) if (q.get(k)) dims[k] = q.get(k);
-    return { seg, dims, q: q.get('q') || '', sort: q.get('sort') || 'seniority' };
+    return { seg, dims, q: q.get('q') || '', sort: q.get('sort') || 'seniority',
+             area: q.get('area') || '', court: q.get('court') || '', city: q.get('city') || '' };
   }
 
   function listHref(dims, extra) {
@@ -158,6 +160,9 @@
     else if (r.seg[0] === 'net' && BY_SLUG.has(r.seg[1])) body = viewNetwork(BY_SLUG.get(r.seg[1]));
     else if (r.seg[0] === 'list') body = viewList(r);
     else if (r.seg[0] === 'nls') body = viewNls();
+    else if (r.seg[0] === 'approach') body = viewApproach(r);
+    else if (r.seg[0] === 'chambers') body = viewChambers(r);
+    else if (r.seg[0] === 'chamber' && CHAMBERS.some(c => c.slug === r.seg[1])) body = viewChamber(r.seg[1]);
     else body = viewHub();
 
     app.innerHTML = chrome(body, r);
@@ -173,6 +178,8 @@
       <nav>${[['#/', 'Home', !r.seg.length],
         ['#/list?side=litigation', 'Litigators', r.seg[0] === 'list' && r.dims.side === 'litigation'],
         ['#/list?side=transactional', 'Transactional', r.seg[0] === 'list' && r.dims.side === 'transactional'],
+        ['#/approach', 'Who to approach', r.seg[0] === 'approach'],
+        ['#/chambers', 'Chambers guide', r.seg[0] === 'chambers' || r.seg[0] === 'chamber'],
         ['#/nls', 'NLS alumni', r.seg[0] === 'nls'],
         ['#/browse/chamber', 'Firms', r.seg[1] === 'chamber'],
         ['#/list', 'Everyone', r.seg[0] === 'list' && !r.dims.side],
@@ -220,6 +227,10 @@
         <a href="#/list?side=transactional"><strong>Transactional lawyers</strong>${PEOPLE.filter(p => living(p) && p.sides.includes('transactional')).length} people, with their firms and deals</a>
         <a href="#/nls"><strong>NLS alumni</strong>${PEOPLE.filter(p => p.nls && living(p)).length} people</a>
       </section>
+      <section class="sections">
+        <a href="#/approach"><strong>Who to approach</strong>Pick a field and a court: alumni first, then people one step from an alum</a>
+        <a href="#/chambers"><strong>Chambers guide</strong>${CHAMBERS.length} AoR firms and how often they appear before the Supreme Court</a>
+      </section>
       <section class="dim-grid">${dims}</section>
       ${seniors.length ? `<div class="hub-cols"><section>
         <h2>Senior Advocates</h2>
@@ -232,6 +243,84 @@
   function paged(rows) {
     return `<div class="cards">${rows.slice(0, shown).map(card).join('')}</div>` +
       (rows.length > shown ? `<button class="more" data-more>Show more (${rows.length - shown} left)</button>` : '');
+  }
+
+  const AREA_NAMES = () => Object.fromEntries(dimValues('practice-area').map(v => [v.slug, v.name]));
+  const bars = (mix, total) => Object.entries(mix).filter(([k]) => k !== 'unclassified').sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `<li><span>${esc((AREA_NAMES()[k] || k.replace(/-/g, ' ')))}</span>
+      <meter min="0" max="${total}" value="${n}"></meter> <em>${Math.round(100 * n / total)}%</em></li>`).join('');
+
+  function viewApproach(r) {
+    const areas = dimValues('practice-area').filter(v => v.n >= 15);
+    const courts = dimValues('court').filter(v => v.n >= 15);
+    const cities = dimValues('city').filter(v => v.n >= 15);
+    const ok = p => living(p) && !p.bare &&
+      (!r.area || p.areas.some(a => a.root_slug === r.area || a.slug === r.area)) &&
+      (!r.court || p.courts.some(c => c.slug === r.court)) &&
+      (!r.city || p.city === r.city);
+    const pool = PEOPLE.filter(ok);
+    const byRank = (a, b) => (a.rank || 1e9) - (b.rank || 1e9) || a.name.localeCompare(b.name);
+    const alumni = pool.filter(p => p.nls).sort(byRank);
+    const oneStep = pool.filter(p => !p.nls && p.near.length).sort(byRank);
+    const others = pool.filter(p => !p.nls && !p.near.length).sort(byRank);
+    const via = p => p.near.length ? `<p class="meta">One step away: ${p.near.map(n => {
+      const a = BY_SLUG.get(n.slug);
+      return `<a href="#/person/${esc(n.slug)}">${esc(a.name)}</a> (${esc(n.how)})`; }).join(', ')}</p>` : '';
+    const how = p => p.senior ? '<p class="meta">Seniors are engaged through an Advocate-on-Record.</p>' : '';
+    const section = (title, blurb, rows, extra) => rows.length ? `<section><h2>${title} (${rows.length})</h2>
+      <p class="meta">${blurb}</p>
+      <div class="cards">${rows.slice(0, 24).map(p => card(p) + (extra ? extra(p) : '')).join('')}</div>
+      ${rows.length > 24 ? `<p class="meta">Showing the first 24. <a href="${listHref({ ...(r.area ? { 'practice-area': r.area } : {}), ...(r.court ? { court: r.court } : {}), ...(r.city ? { city: r.city } : {}) })}">See all in the directory →</a></p>` : ''}</section>` : '';
+    const topChambers = CHAMBERS.map(c => ({ c, n: c.courts.reduce((s, x) => s + (r.area ? x.mix[r.area] || 0 : x.listings), 0) }))
+      .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
+    const opt = (list, cur) => `<option value="">Any</option>${list.map(v =>
+      `<option value="${esc(v.slug)}"${cur === v.slug ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}`;
+    return `<h1>Who to approach</h1>
+      <p class="meta">Start from a field, a court or a city. People you share an NLS connection with come first; ordering
+        within each group follows recent cause-list appearances, which measure how often someone is listed, not how good they are.</p>
+      <form class="net-controls" data-approach>
+        <label>Field <select name="area">${opt(areas, r.area)}</select></label>
+        <label>Court <select name="court">${opt(courts, r.court)}</select></label>
+        <label>City <select name="city">${opt(cities, r.city)}</select></label>
+      </form>
+      ${section('NLS alumni', 'Warmest route: a direct message to a fellow alum.', alumni, via)}
+      ${section('One step from an alum', 'Share a firm or chamber with an alum, or have worked with one.', oneStep, p => via(p) + how(p))}
+      ${section('Most active', 'Everyone else in this field, by recent listings.', others, how)}
+      ${topChambers.length ? `<section><h2>Chambers appearing most${r.area ? ' in ' + esc(AREA_NAMES()[r.area] || r.area) : ''}</h2>
+        <ul>${topChambers.map(({ c, n }) => `<li><a href="#/chamber/${esc(c.slug)}">${esc(c.name)}</a> <span class="meta">${n} listings</span></li>`).join('')}</ul>
+        <p><a href="#/chambers${r.area ? '?area=' + esc(r.area) : ''}">Chambers guide →</a></p></section>` : ''}
+      ${!alumni.length && !oneStep.length && !others.length ? '<p class="empty">Nobody matches. Loosen a filter.</p>' : ''}`;
+  }
+
+  function viewChambers(r) {
+    const rows = CHAMBERS.map(c => {
+      const total = c.courts.reduce((s, x) => s + x.listings, 0);
+      const mix = {}; for (const x of c.courts) for (const [k, n] of Object.entries(x.mix)) mix[k] = (mix[k] || 0) + n;
+      return { c, total, mix, shown: r.area ? mix[r.area] || 0 : total };
+    }).filter(x => x.shown > 0).sort((a, b) => b.shown - a.shown);
+    const areas = dimValues('practice-area').filter(v => CHAMBERS.some(c => c.courts.some(x => x.mix[v.slug])));
+    return `<h1>Chambers guide</h1>
+      <p class="meta">Advocates-on-Record firms that appear on Supreme Court cause lists, by number of listings.
+        A listing means the firm was on record for a party on a day, not that it argued the matter. Which advocates act for a firm is not on the list.</p>
+      <form class="net-controls" data-approach><label>Field <select name="area"><option value="">All fields</option>
+        ${areas.map(v => `<option value="${esc(v.slug)}"${r.area === v.slug ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label></form>
+      <table class="chambers"><thead><tr><th>Chamber</th><th>Listings${r.area ? ' in field' : ''}</th><th>Matters</th><th>Mix</th></tr></thead><tbody>
+        ${rows.map(({ c, shown, mix }) => { const t = Object.values(mix).reduce((a, b) => a + b, 0);
+          return `<tr><td><a href="#/chamber/${esc(c.slug)}">${esc(c.name)}</a></td><td>${shown}</td>
+          <td>${c.courts.reduce((s, x) => s + x.cases, 0)}</td>
+          <td><ul class="mix">${bars(mix, t)}</ul></td></tr>`; }).join('')}
+      </tbody></table>`;
+  }
+
+  function viewChamber(slug) {
+    const c = CHAMBERS.find(x => x.slug === slug);
+    return `<p class="meta"><a href="#/chambers">← Chambers guide</a></p><h1>${esc(c.name)}</h1>
+      ${c.courts.map(x => { const t = Object.values(x.mix).reduce((a, b) => a + b, 0);
+        return `<section><h2>${esc(x.name)}</h2>
+        <p>${x.listings} listings in ${x.cases} matters, on ${x.days} of ${x.of_days} cause lists collected (${esc(x.first)} to ${esc(x.last)}).</p>
+        <ul class="mix">${bars(x.mix, t)}</ul></section>`; }).join('')}
+      <p class="meta">A listing means this firm was on record for a party that day. It does not say the matter was reached,
+        who argued it, or how it ended, and it is not a rating.</p>`;
   }
 
   function viewNls() {
@@ -642,6 +731,12 @@
   function wire() {
     const more = document.querySelector('[data-more]');
     if (more) more.addEventListener('click', () => { const y = scrollY; shown += PAGE; render(); scrollTo(0, y); });
+    const ap = document.querySelector('[data-approach]');
+    if (ap) ap.addEventListener('change', () => {
+      const q = new URLSearchParams();
+      for (const [k, v] of new FormData(ap)) if (v) q.set(k, v);
+      location.hash = '#/' + parseHash().seg[0] + (q.toString() ? '?' + q : '');
+    });
     const dead = document.querySelector('[data-deceased]');
     if (dead) dead.addEventListener('change', () => { showDeceased = dead.checked; render(); });
     const depth = document.querySelector('[data-depth]');

@@ -56,3 +56,4 @@ General Counsel, none of whom are employed by a firm.
 | H4 | Litigator/transactional split, NLS section, paging, duplicates report | done | `npm run export && npm test` |
 | H5 | Corporate lawyers on one side only; placeholders removed; deceased hidden; readable network | done | `npm run export && npm test` |
 | H6 | Wikipedia lawyers (curated); alumni-list non-litigators in Transactional with current and past employers | done | `npm run build && npm run export && npm test` |
+| H7 | Who to approach + Chambers guide; AoR-code matching doubles resolved cause-list entries | done | `npm run derive:causelist && npm run export && npm test` |

@@ -574,3 +574,18 @@ CREATE TABLE person_activity (
 CREATE VIEW v_activity_score AS
   SELECT person_id, ROUND(SUM(1.0 * days / window_days), 3) AS score
   FROM person_activity GROUP BY person_id;
+
+-- Cause-list volume per chamber (an AoR firm), by court. Shown in the chambers
+-- guide as a count of listings, never as a rating.
+CREATE TABLE organisation_activity (
+  organisation_id INTEGER NOT NULL REFERENCES organisation(id) ON DELETE CASCADE,
+  court_id        INTEGER NOT NULL REFERENCES court(id) ON DELETE CASCADE,
+  listings        INTEGER NOT NULL,
+  days            INTEGER NOT NULL,
+  window_days     INTEGER NOT NULL,
+  cases           INTEGER NOT NULL,
+  areas_json      TEXT NOT NULL,
+  first_day       TEXT,
+  last_day        TEXT,
+  PRIMARY KEY (organisation_id, court_id)
+);

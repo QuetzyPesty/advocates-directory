@@ -185,3 +185,36 @@ test('the network is capped and its controls work', async ({ page }) => {
   await expect(page.locator('canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// SPEC 14-17: approach and chambers views.
+test('the approach view groups people and filters by field', async ({ page }) => {
+  const errors = consoleErrors(page);
+  await page.goto('/index.html');
+  await page.getByRole('navigation').getByRole('link', { name: 'Who to approach' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Who to approach' })).toBeVisible();
+  await expect(page.locator('.cards .card').first()).toBeVisible();
+  const before = await page.locator('.cards .card').count();
+  await page.locator('[data-approach] select[name="area"]').selectOption({ index: 1 });
+  await expect(page).toHaveURL(/area=/);
+  await expect(page.locator('.cards .card, .empty').first()).toBeVisible();
+  expect(before).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('the chambers guide is sorted by listings and each chamber has a page', async ({ page }) => {
+  const errors = consoleErrors(page);
+  await page.goto('/index.html#/chambers');
+  const counts = await page.locator('table.chambers tbody tr td:nth-child(2)').allTextContents();
+  expect(counts.length).toBeGreaterThan(10);
+  const nums = counts.map(Number);
+  expect(nums).toEqual([...nums].sort((a, b) => b - a));
+  await page.locator('table.chambers tbody a').first().click();
+  await expect(page.locator('#app')).toContainText('does not say the matter was reached');
+  expect(errors).toEqual([]);
+});
+
+test('no individual activity figures are published', async ({ page }) => {
+  await page.goto('/index.html');
+  const d = await dataset(page);
+  for (const p of d.people) expect(Object.keys(p)).not.toContain('listings');
+});

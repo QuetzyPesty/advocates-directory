@@ -23,6 +23,11 @@ A directory of Indian advocates showing who they are, which courts they appear i
 12. Placeholder records that identify nobody are not imported.
 13. The network view stays readable for the best-connected person (capped, filterable).
 
+14. Cause-list entries are matched through the AoR code where one is printed; practice areas are suggested from case types only where none is on file.
+15. "Who to approach" lists NLS alumni first, then people one step from an alum, then the most active, filterable by field, court and city.
+16. The chambers guide lists AoR firms by cause-list listings, with a field filter, case-type mix and a caveat that a listing is not a rating. Individuals get no published activity figure.
+17. Which advocates belong to an AoR firm is not claimed.
+
 ## Out of scope
 Win/loss or outcome ratings; client reviews; publishing contact details; CAPTCHA-protected sources.
 
