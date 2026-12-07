@@ -48,4 +48,5 @@ jobs:
 
       - name: Summary
         if: always()
-        run: { echo '```'; cat aor.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo '```'; cat aor.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
