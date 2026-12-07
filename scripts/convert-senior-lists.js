@@ -46,6 +46,8 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data'))) {
 // Firm-side records are a different population: a namesake is not a match.
 const index = nameIndex(known);
 
+// Register spellings that are the same person as an existing record.
+const ALIASES = { 'NANDAKUMAR C K': ['ck-nandakumar'] };
 const people = new Map(), review = [];
 for (const [list, court, state, rows] of [['Karnataka State Bar Council', null, 'Karnataka', kar],
   ['Delhi High Court', 'delhi-hc', 'Delhi', del]]) {
@@ -53,7 +55,7 @@ for (const [list, court, state, rows] of [['Karnataka State Bar Council', null, 
     const full = r.name.replace(TITLE, '').replace(/[.,\s-]+$/, '').replace(/\s+/g, ' ').trim();
     const key = normaliseName(full);
     if (key.length < 5 || !key.includes(' ')) continue;
-    const hits = [...new Set(index.get(key) || [])];
+    const hits = [...new Set(index.get(key) || ALIASES[key] || [])];
     if (hits.length > 1) { review.push(`${list}: "${full}" matches ${hits.join(', ')}; skipped`); continue; }
     const title = full.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     const slug = hits[0] || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
